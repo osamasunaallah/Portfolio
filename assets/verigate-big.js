@@ -1,8 +1,12 @@
-/* VeriGate spotlight, large device (25.11.2026): a verification terminal, big and cut off by the
-   right edge of the screen. Osama asked for a richer box shape that keeps only the screen, so the
+/* VeriGate spotlight, large device (25.11.2026; 01.12.2026: the centre of the section's RFID experience).
+   A verification terminal. Osama asked for a richer box shape that keeps only the screen, so the
    body is modelled here: sloped face, RFID tap ring, status light, vents, weighing platform. As the section scrolls in, it slides in from the right with a
    roll and a tilt and settles turned three-quarters to face the title. Scrolling back up
-   plays it backwards. The LCD shows the same live text as the other VeriGate models. */
+   plays it backwards.
+   01.12.2026 (Osama): it rests centred and whole, and it reacts to the RFID card the page lets the visitor drag:
+   window.__vgBig = { padXY() -> where the tap ring is on screen, setNear(0..1), setMode('idle'|'scan'|'ok'), leave() }.
+   The ring brightens as the card comes close, pulses while scanning, turns green on approval, and leave() moves the
+   camera into the device for the page's zoom-and-fade. */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -20,17 +24,22 @@ function start(host){
   /* live LCD text */
   const LW = 1024, LH = 220, lc = document.createElement('canvas'); lc.width = LW; lc.height = LH;
   const x = lc.getContext('2d');
-  const STATES = [['VERIGATE', 'READY · SCAN', false], ['SCANNING', 'CARD DETECTED', false], ['APPROVED', 'WELCOME', true]];
+  const TEXT = { idle: ['VERIGATE', 'READY · SCAN', false], near: ['VERIGATE', 'HOLD CARD HERE', false],
+    scan: ['SCANNING', 'CARD DETECTED', false], ok: ['APPROVED', 'WELCOME', true] };
+  let mode = 'idle', near = 0, nearT = 0, leaveT0 = 0, backT0 = 0;
   function drawLCD(ms){
-    const [l1, l2, ok] = STATES[Math.floor(ms / 2600) % 3];
+    const shown = mode === 'idle' && near > .35 ? 'near' : mode;
+    const [l1, l2, ok] = TEXT[shown];
     const bg = x.createRadialGradient(LW * .5, LH * .35, 50, LW * .5, LH * .35, LW * .7);
-    (ok ? ['#2DD279', '#1aa05a', '#0d6e3a', '#094a27'] : ['#2A52BE', '#1f3f9e', '#142a72', '#0c1e5a']).forEach((c, i) => bg.addColorStop([0, .3, .65, 1][i], c));
+    // 01.12.2026 (Osama): red while it waits for a card, blue while it reads, green once approved
+    const red = shown === 'idle' || shown === 'near';
+    (ok ? ['#2DD279', '#1aa05a', '#0d6e3a', '#094a27'] : red ? ['#D8463B', '#B0302A', '#7E1D1B', '#561312'] : ['#2A52BE', '#1f3f9e', '#142a72', '#0c1e5a']).forEach((c, i) => bg.addColorStop([0, .3, .65, 1][i], c));
     x.shadowBlur = 0; x.fillStyle = bg; x.fillRect(0, 0, LW, LH);
     x.fillStyle = 'rgba(0,0,0,.1)'; for (let y = 0; y < LH; y += 8) x.fillRect(0, y, LW, 1); for (let xx = 0; xx < LW; xx += 8) x.fillRect(xx, 0, 1, LH);
     x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.font = '700 90px "IBM Plex Mono", Consolas, monospace'; x.shadowColor = ok ? 'rgba(170,255,200,.9)' : 'rgba(170,210,255,.9)'; x.shadowBlur = 26;
-    x.fillStyle = ok ? '#E8FFEF' : '#E0EBFF'; x.fillText(l1 + (Math.floor(ms / 500) % 2 ? ' ' : '_'), LW / 2, LH * .36);
-    x.font = '600 56px "IBM Plex Mono", Consolas, monospace'; x.shadowBlur = 18; x.fillStyle = ok ? '#C8F5DA' : '#B5CDFF'; x.fillText(l2, LW / 2, LH * .74);
+    x.font = '700 90px "IBM Plex Mono", Consolas, monospace'; x.shadowColor = ok ? 'rgba(170,255,200,.9)' : red ? 'rgba(255,190,180,.9)' : 'rgba(170,210,255,.9)'; x.shadowBlur = 26;
+    x.fillStyle = ok ? '#E8FFEF' : red ? '#FFECE8' : '#E0EBFF'; x.fillText(l1 + (shown === 'idle' || shown === 'near' ? (Math.floor(ms / 500) % 2 ? ' ' : '_') : ''), LW / 2, LH * .36);
+    x.font = '600 56px "IBM Plex Mono", Consolas, monospace'; x.shadowBlur = 18; x.fillStyle = ok ? '#C8F5DA' : red ? '#FFC9C0' : '#B5CDFF'; x.fillText(l2, LW / 2, LH * .74);
     tex.needsUpdate = true;
     const gc = ok ? 0x2dd279 : 0x4f7cff; ledMat.color.setHex(gc); glowMat.color.setHex(gc); haloMat.color.setHex(gc);   // the lights follow the screen state
   }
@@ -116,7 +125,7 @@ function start(host){
   const holder = new THREE.Group(); model.position.sub(ctr); holder.add(model); holder.scale.setScalar(.105 / Math.max(bsz.x, bsz.y, bsz.z));
   S.add(holder); drawLCD(0);
   let halfW = .1;
-  (R.compileAsync ? R.compileAsync(S, cam).catch(() => {}) : Promise.resolve()).then(() => { pose(reduced ? 1 : 0, 0); R.render(S, cam); host.classList.add('ready'); });
+  (R.compileAsync ? R.compileAsync(S, cam).catch(() => {}) : Promise.resolve()).then(() => { pose(1, 0); R.render(S, cam); host.classList.add('ready'); });
 
   const size = () => { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
     R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
@@ -126,31 +135,47 @@ function start(host){
   /* p: 0 = off the screen to the right, 1 = resting, turned to face the title */
   function pose(p, t){
     const e = easeOut(p), narrow = host.clientWidth < 560;
-    const restX = halfW - (narrow ? .05 : .052);                  // the right part of the device stays past the edge
+    const restX = 0;                                              // 01.12.2026: in the middle, whole
     holder.position.x = lerp(halfW + .11, restX, e);
     holder.rotation.z = lerp(.95, 0, e);                          // the roll, settling as it arrives
     holder.rotation.x = lerp(.4, .06, e);                         // the tilt
-    holder.rotation.y = lerp(1.15, -.5, e);                       // ends facing the title, on its left
+    holder.rotation.y = lerp(1.15, -.32, e);                      // ends turned a little toward the card, on its left
   }
 
   // it only redraws when something on it changes (the slide-in, the screen text, the theme), not every frame
-  let p = reduced ? 1 : 0, visible = false, raf = 0, lastKey = '', sized = 0;
-  const lcdKey = ms => Math.floor(ms / 2600) % 3 + ':' + Math.floor(ms / 500) % 2;
+  let p = 1, visible = false, raf = 0, lastKey = '', sized = 0;
+  const lcdKey = ms => mode + (mode === 'idle' && near > .35 ? 'n' : '') + ':' + ((mode === 'idle') ? Math.floor(ms / 500) % 2 : 0);
+  const v3 = new THREE.Vector3(), camZ0 = cam.position.z;
+  window.__vgBig = {
+    padXY(){ pad.getWorldPosition(v3); v3.project(cam); const r = host.getBoundingClientRect();
+      return { x: r.left + (v3.x + 1) / 2 * r.width, y: r.top + (1 - v3.y) / 2 * r.height, r: r.width * .055 }; },
+    setNear(v){ nearT = Math.max(0, Math.min(1, v)); kick(); },
+    setMode(m){ mode = m; kick(); },
+    leave(){ leaveT0 = performance.now(); backT0 = 0; kick(); },
+    back(){ if (!leaveT0) return; backT0 = performance.now(); kick(); },   // coming back: the camera pulls out of the terminal
+    ready: () => host.classList.contains('ready')
+  };
+  function kick(){ if (!raf && visible) raf = requestAnimationFrame(frame); lastKey = ''; }
   new ResizeObserver(() => { sized++; }).observe(host);
   const frame = ms => {
     raf = requestAnimationFrame(frame);
     if (!visible || document.hidden) return;
-    if (!reduced){
-      // follows the scroll: starts as the section enters, rests when its top is about a third of the way down
-      const r = host.parentElement.getBoundingClientRect(), vh = innerHeight;
-      const target = clamp01((vh - r.top) / (vh * .7));
-      p += (target - p) * .12; if (Math.abs(target - p) < .0005) p = target;
-    }
-    const lk = lcdKey(ms), key = p.toFixed(4) + '|' + lk + '|' + dark() + '|' + sized;
-    if (key === lastKey) return;
+    p = 1;   // 01.12.2026 (Osama): no slide-in; it simply stands in the middle of the section
+    near += (nearT - near) * .2; if (Math.abs(nearT - near) < .003) near = nearT;
+    const live = mode === 'scan' || leaveT0 || backT0 || near !== nearT;      // things that move every frame
+    const lk = lcdKey(ms), key = p.toFixed(4) + '|' + lk + '|' + dark() + '|' + sized + '|' + near.toFixed(3);
+    if (key === lastKey && !live) return;
     if (!lastKey.includes('|' + lk + '|')) drawLCD(ms);
     lastKey = key;
     pose(p, ms / 1000);
+    // the tap ring: brighter as the card comes close, pulsing while it reads, green once approved
+    const pulse = mode === 'scan' ? .5 + .5 * Math.sin(ms / 90) : 0;
+    haloMat.opacity = Math.min(.55, .2 + near * .25 + pulse * .2 + (mode === 'ok' ? .12 : 0));
+    pad.scale.setScalar(1 + near * .06 + pulse * .05);
+    if (leaveT0){ let t = Math.min(1, (performance.now() - leaveT0) / 1100);
+      if (backT0){ t = 1 - Math.min(1, (performance.now() - backT0) / 1000); if (t <= 0){ leaveT0 = 0; backT0 = 0; t = 0; } }
+      const e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      pad.getWorldPosition(v3); cam.position.set(v3.x * e, .01 + (v3.y - .01) * e, camZ0 - (camZ0 - .07) * e); cam.lookAt(v3.x * e, -.009 + (v3.y + .009) * e, 0); }
     warm.intensity = dark() ? 1.6 : .6;
     R.render(S, cam);
   };
