@@ -19,6 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&text=VERIGAT&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&text=Portfoli&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"></noscript>
 <link rel="preload" href="assets/eb-garamond-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.classList.add('js');document.documentElement.dataset.theme='dark';/* 01.12.2026 (Osama): one view only; the light theme was removed */try{window.__osBar=function(){var c=document.documentElement.dataset.theme==='light'?'#FFFFFF':'#151517';document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=c})};__osBar()}catch(e){}</script>
@@ -88,7 +89,7 @@ a{color:inherit}
 svg.i{width:18px;height:18px;flex:none}
 
 /* progress + nav */
-#prog{position:fixed;top:0;left:0;height:2px;width:100%;background:var(--grad);transform:scaleX(0);transform-origin:left;z-index:60}
+
 .nav{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:50;width:min(1160px,calc(100% - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));display:flex;align-items:center;gap:8px;padding:8px 8px 8px 16px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 90%,transparent);transition:box-shadow .3s,border-color .3s}
 .nav.scrolled{border-color:var(--line-2);box-shadow:0 12px 30px -16px rgba(0,0,0,.5)}
 /* 01.12.2026: the bar took its height from the theme button (removed); it keeps that height on its own */
@@ -690,6 +691,39 @@ p{text-wrap:pretty}
 .work-loop.native::-webkit-scrollbar{display:none}
 .work-loop.native .work.work-track{transform:none!important;will-change:auto;touch-action:auto}
 @media (max-width:760px){.sec{padding:52px 0}.contact{padding:52px 0 48px}.hero{padding:104px 0 36px}.sec-head{margin-bottom:28px}}
+/* phone fit (04.12.2026, Osama: "a lot of space between some sections, like after skills; focus on the alignment and fit of the
+   mobile view"): about 68px between sections instead of ~105, a tighter About stack, and the two header buttons side by side */
+@media (max-width:760px){
+  .sec{padding:34px 0}.contact{padding:36px 0 40px}.hero{padding:96px 0 24px}.sec-head{margin-bottom:22px}.hero h1{margin-bottom:24px!important}.hero .creds{margin-top:20px}.hero-grid{row-gap:48px}
+  .about{gap:32px}
+}
+@media (max-width:560px){
+  .hero .cta{flex-wrap:nowrap;gap:10px}
+  .hero .cta .btn{flex:0 0 auto;min-height:44px;justify-content:center;gap:6px;padding:0 15px;font-size:14.5px;white-space:nowrap}.hero .cta .btn .i{width:15px;height:15px}
+  /* the three badges: three equal columns that always fit the width */
+  .hero .creds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .hero .cred{min-width:0;padding:9px 8px;justify-content:center;text-align:center}
+  .hero .cred b{font-size:14px;white-space:nowrap}.hero .cred small{font-size:12px;white-space:nowrap}
+}
+/* phone nav (04.12.2026, Osama: "fix why the header menu doesn't appear on the phone"): the six links sit in the bar itself,
+   spread across it, instead of behind the menu button; the current section is marked by colour and a small dot */
+@media (max-width:900px){
+  .nav .menu-btn{display:none}
+  .nav{padding-left:12px!important;padding-right:12px!important}
+  .nav .nav-links{position:static;display:flex;flex-direction:row;justify-content:space-between;align-items:center;flex:1;gap:0;margin:0;padding:0;
+    opacity:1;visibility:visible;transform:none;background:none;border:0;box-shadow:none;border-radius:0;transition:none}
+  .nav .nav-links a{padding:12px 0;font-size:14px;font-size-adjust:none;border-radius:0;background:none!important;white-space:nowrap}
+  .nav .nav-links a.active::after{content:"";position:absolute;left:50%;bottom:5px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--a1)}
+}
+  @media (max-width:900px){.nav .nav-links a::before{content:"";position:absolute;inset:0 -6px}}
+@media (max-width:389px){.nav .nav-links a{font-size:13.5px}}
+@media (max-width:369px){.nav .nav-links a{font-size:13px}}
+@media (min-width:420px) and (max-width:900px){.nav .nav-links a{font-size:15px}}
+/* phone header (04.12.2026, Osama: "instead of a menu the word Portfolio in the middle, only in the phone view", then "just a fancy font is enough", no blue): at ≤760px the links give way to one centred word in Great Vibes that goes back to the top */
+.nav-word{display:none}
+@media (max-width:760px){.nav .nav-links{display:none}.nav{justify-content:center}
+  .nav .nav-word{display:block;padding:6px 18px 4px;font:400 34px/1 "Great Vibes",cursive;font-family:"Great Vibes","EB Garamond",Georgia,serif!important;font-size-adjust:none;letter-spacing:0;color:var(--fg);text-decoration:none}}
+@media (max-width:380px){.hero .cred{padding:8px 4px}.hero .cred b{font-size:12.5px}.hero .cred small{font-size:10.5px}.hero .cta .btn{font-size:14px;padding:0 13px}}
 
 /* (the halves are 99.6% opaque on purpose: the page underneath is then drawn during the hold, not in the opening frame) */
 /* Opening screen (22.11.2026), after the "headline reveal" video Osama sent: the name and "Portfolio" sit small on black,
@@ -770,7 +804,7 @@ footer{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
 .book .twine{position:absolute;left:0;right:0;top:20%;height:2px;background:repeating-linear-gradient(90deg,#E9DEC5 0 3px,#C9B993 3px 5px);box-shadow:0 1px 1px rgba(0,0,0,.3)}
 .book .seal{position:absolute;top:calc(20% - 9px);left:50%;width:20px;height:20px;margin-left:-10px;border-radius:50%;
   background:radial-gradient(circle at 35% 30%,#D7605A,#9B1F22 60%,#6E1214);box-shadow:0 2px 3px rgba(0,0,0,.45),inset 0 0 0 3px rgba(0,0,0,.12)}
-.book em{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);font:600 9.5px/1 "IBM Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase;
+.book em{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);font:600 10.5px/1 "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;
   font-style:normal;color:#3A2A18;background:#E9DEC5;padding:4px 5px;border-radius:2px}
 .book.wrapped.nudge{animation:bookNudge .5s var(--ease)}
 @keyframes bookNudge{30%{transform:translateY(-8px) rotate(-3deg)}60%{transform:translateY(-4px) rotate(2deg)}}
@@ -996,7 +1030,6 @@ whenFont(function(){fit();requestAnimationFrame(function(){el.classList.add('go'
 };if(document.getElementById('intro'))requestAnimationFrame(function(){setTimeout(draw,0)});else draw()})();
 </script>
 <a class="skip" href="#main">Skip to content</a>
-<div id="prog" aria-hidden="true"></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></symbol>
@@ -1019,6 +1052,7 @@ whenFont(function(){fit();requestAnimationFrame(function(){el.classList.add('go'
   <nav class="nav-links" id="navLinks" aria-label="Sections">
     <a href="#about">About</a><a href="#experience">Experience</a><a href="#work">Work</a><a href="#verigate">VeriGate</a><a href="#credentials">Credentials</a><a href="#contact">Contact</a>
   </nav>
+  <a class="nav-word" href="#top" aria-label="Portfolio, back to top">Portfolio</a>
 </header>
 
 <main id="main">
@@ -1294,12 +1328,12 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const root=document.documentElement;
 
 /* nav + progress */
-const nav=document.getElementById('nav'),prog=document.getElementById('prog');
-// one update per frame; the page height is cached (re-read on resize), so scrolling never forces a layout
-let maxY=1,navOn=null,sTick=false;const measure=()=>{maxY=Math.max(1,document.documentElement.scrollHeight-innerHeight)};
-const onScroll=()=>{sTick=false;const on=scrollY>20;if(on!==navOn){navOn=on;nav.classList.toggle('scrolled',on)}prog.style.transform=`scaleX(${Math.min(1,scrollY/maxY)})`};
+const nav=document.getElementById('nav');
+// one update per frame (04.12.2026: the scroll progress line is removed, Osama: "remove the beige line that fills when i scroll down")
+let navOn=null,sTick=false;
+const onScroll=()=>{sTick=false;const on=scrollY>20;if(on!==navOn){navOn=on;nav.classList.toggle('scrolled',on)}};
 addEventListener('scroll',()=>{if(!sTick){sTick=true;requestAnimationFrame(onScroll)}},{passive:true});
-addEventListener('resize',measure);if('ResizeObserver' in window)new ResizeObserver(measure).observe(document.body);measure();requestAnimationFrame(onScroll);
+requestAnimationFrame(onScroll);
 const links=[...document.querySelectorAll('.nav-links a')];
 const spy=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
 links.forEach(a=>{const s=document.querySelector(a.getAttribute('href'));if(s)spy.observe(s)});
@@ -1351,27 +1385,30 @@ document.getElementById('lbClose').addEventListener('click',()=>lb.close());
   const shelf=document.getElementById('bookcase'),tome=document.getElementById('tome');if(!shelf||!tome)return;
   const $=id=>document.getElementById(id),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const note=$('shelfNote');let noteT=0,opener=null,busy=false;
-  /* book sound (01.12.2026, Osama: "an actual book sound, a heavier sound"): a heavy hardback put onto the shelf, rendered offline
-     (CUSTOM/tools/make_book_sound.py): since 01.12 a book slid onto a wooden shelf, no pages. Fetched quietly after the page loads, played only on a click (never on load),
-     low, one at a time, at most every 0.45 s. */
-  let ac=null,bookBuf=null,bookData=null,lastSnd=0,curSrc=null;
-  addEventListener('load',()=>setTimeout(()=>{fetch('assets/book.m4a?v=2').then(r=>r.ok?r.arrayBuffer():null).then(d=>{bookData=d}).catch(()=>{})},1500));
-  function bookSound(){
-    const now=performance.now();if(now-lastSnd<450)return;lastSnd=now;
+  /* book sounds (04.12.2026, Osama recorded them: "one for opening the page, and when closed, like closing a book"): cut from his two
+     screen recordings into assets/book.m4a (page opening, timed so its flap lands as the cover passes 90°: 150 ms after .open, the turn's midpoint is ~494 ms after .open) and assets/book-close.m4a (played when the book closes).
+     Fetched quietly after the page loads, played only on a click (never on load), one at a time, at most every 0.45 s. */
+  let ac=null,lastSnd=0,curSrc=null;const snd={open:{url:'assets/book.m4a?v=3'},close:{url:'assets/book-close.m4a?v=1'}};
+  addEventListener('load',()=>setTimeout(()=>{for(const k in snd)fetch(snd[k].url).then(r=>r.ok?r.arrayBuffer():null).then(d=>{snd[k].data=d}).catch(()=>{})},1500));
+  /* the sound plays ~0.4 s after the click, so the audio is unlocked (and the sample decoded) inside the click itself, for iPhones */
+  function unlock(){try{if(!ac){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ac=new AC()}if(ac.state==='suspended')ac.resume();
+    for(const k in snd){const s=snd[k];if(s.data&&!s.buf&&!s.dec){s.dec=1;ac.decodeAudioData(s.data.slice(0)).then(b=>{s.buf=b}).catch(()=>{})}}}catch(e){}}
+  function bookSound(k='open'){
+    const now=performance.now();if(now-lastSnd<450)return;lastSnd=now;const s=snd[k];
     try{
       if(!ac){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ac=new AC()}
       if(ac.state==='suspended')ac.resume();
       const play=()=>{if(curSrc){try{curSrc.stop()}catch(e){}}
-        const src=ac.createBufferSource(),g=ac.createGain();g.gain.value=.38;src.buffer=bookBuf;src.playbackRate.value=.96+Math.random()*.08;
+        const src=ac.createBufferSource(),g=ac.createGain();g.gain.value=.5;src.buffer=s.buf;src.playbackRate.value=.96+Math.random()*.08;
         src.connect(g).connect(ac.destination);src.start();curSrc=src;src.onended=()=>{if(curSrc===src)curSrc=null}};
-      if(bookBuf)return play();
-      const go=d=>ac.decodeAudioData(d.slice(0)).then(b=>{bookBuf=b;play()}).catch(()=>{});
-      if(bookData)go(bookData);else fetch('assets/book.m4a?v=2').then(r=>r.arrayBuffer()).then(d=>{bookData=d;go(d)}).catch(()=>{});
+      if(s.buf)return play();
+      const go=d=>ac.decodeAudioData(d.slice(0)).then(b=>{s.buf=b;play()}).catch(()=>{});
+      if(s.data)go(s.data);else fetch(s.url).then(r=>r.arrayBuffer()).then(d=>{s.data=d;go(d)}).catch(()=>{});
     }catch(e){}
   }
   shelf.addEventListener('click',e=>{
     const b=e.target.closest('.book');if(!b)return;
-    bookSound();
+    if(!b.classList.contains('wrapped'))unlock();
     if(b.classList.contains('wrapped')){
       b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge');
       note.innerHTML='<b>'+b.dataset.title+'</b>'+b.dataset.org+' · in progress';note.classList.add('on');
@@ -1392,11 +1429,12 @@ document.getElementById('lbClose').addEventListener('click',()=>lb.close());
     const im=$('tomeImg');im.src=d.img;im.alt=d.alt;$('tomeImgBtn').dataset.full=d.img;$('tomeImgBtn').dataset.cap=d.title.replace(/<[^>]+>/g,'')+', '+d.org.replace(/&amp;/g,'&');
     tome.setAttribute('aria-label',d.title.replace(/<[^>]+>/g,''));
     tome.classList.remove('in','open');tome.showModal();
-    if(reduce){tome.classList.add('in','open');return}
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{tome.classList.add('in');setTimeout(()=>tome.classList.add('open'),260)}));
+    if(reduce){tome.classList.add('in','open');bookSound();return}
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{tome.classList.add('in');setTimeout(()=>{tome.classList.add('open');setTimeout(bookSound,150)},260)}));
   }
   function closeBook(){
     if(!tome.open||busy)return;
+    lastSnd=0;bookSound('close');
     if(reduce){tome.close();return}
     busy=true;tome.classList.remove('open');
     setTimeout(()=>{tome.classList.remove('in');setTimeout(()=>{tome.close();busy=false},260)},650);
@@ -1591,7 +1629,7 @@ if(mounts.length){
   var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   // arrows removed (19.11.2026); drag and swipe removed (21.11.2026): the row only drifts, like the certificates
   var GAP=22,x=0,last=0,tw=null,hover=false,inView=true,still=false,order=[].slice.call(track.children),k=1;
-  function speed(){return innerWidth<700?90:120} // px per second (certificates move at about 33); eases to 40% on hover but never stops
+  function speed(){return innerWidth<700?50:120} // 04.12.2026: phones 50 px/s (was 90), easier to read // px per second (certificates move at about 33); eases to 40% on hover but never stops
   var G=null,W=new WeakMap();addEventListener('resize',function(){G=null;W=new WeakMap()});
   function gap(){return G==null?(G=parseFloat(getComputedStyle(track).columnGap)||GAP):G}
   function cw(c){var w=W.get(c);if(w==null){w=c.offsetWidth;W.set(c,w)}return w}
@@ -1621,6 +1659,9 @@ if(mounts.length){
   }
   area.addEventListener('mouseenter',function(){hover=true});
   area.addEventListener('mouseleave',function(){hover=false});
+  // touch: slows like hover while a finger rests on the row, and for 2.5 s after
+  var tT=0;area.addEventListener('touchstart',function(){hover=true;clearTimeout(tT)},{passive:true});
+  area.addEventListener('touchend',function(){clearTimeout(tT);tT=setTimeout(function(){hover=false},2500)},{passive:true});
   document.addEventListener('visibilitychange',function(){last=0});
   if('IntersectionObserver' in window)new IntersectionObserver(function(es){inView=es[0].isIntersecting;last=0},{rootMargin:'100px'}).observe(area);
   // filters: "All" keeps the endless slider; a category shows its projects side by side, standing still, in the original order
@@ -1697,10 +1738,12 @@ if(mounts.length){
         var td=parseFloat(el.style.transitionDelay)||0;
         el.style.setProperty('--fxd',(d+td+380)+'ms');el.classList.add('fx-lit');
         setTimeout(function(){el.classList.remove('fx-lit')},d+td+2000);
-      }else{
-        el.style.setProperty('--fxd',d+'ms');el.classList.remove('fx-wait');el.classList.add('fx-go');
       }
-      if(el.classList.contains('fx-obj'))io.unobserve(el);
+      // 04.12.2026: lines fade in; an object that is also a line (the education card) fades in too, or it stayed hidden
+      if(el.classList.contains('fx-wait')||el.classList.contains('fx-line')){
+        if(!el.classList.contains('fx-obj'))el.style.setProperty('--fxd',d+'ms');el.classList.remove('fx-wait');el.classList.add('fx-go');
+      }
+      if(el.classList.contains('fx-obj')&&!el.classList.contains('fx-line'))io.unobserve(el);
     });
     // scrolled back up past them: fade out, ready to fade in again
     es.forEach(function(e){var el=e.target;if(!e.isIntersecting&&e.boundingClientRect.top>0&&el.classList.contains('fx-go')){el.classList.remove('fx-go');el.classList.add('fx-wait')}});
