@@ -152,6 +152,7 @@ function start(host){
     setNear(v){ nearT = Math.max(0, Math.min(1, v)); kick(); },
     setMode(m){ mode = m; kick(); },
     leave(){ leaveT0 = performance.now(); backT0 = 0; kick(); },
+    inside(){ leaveT0 = performance.now() - 1100; backT0 = 0; kick(); },   // already zoomed in (the page was reloaded on the way back)
     back(){ if (!leaveT0) return; backT0 = performance.now(); kick(); },   // coming back: the camera pulls out of the terminal
     ready: () => host.classList.contains('ready')
   };
