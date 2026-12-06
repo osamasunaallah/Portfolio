@@ -766,7 +766,7 @@ footer{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
     linear-gradient(180deg,var(--wood),var(--wood-2));
   box-shadow:0 30px 60px -30px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.06)}
 
-.shelf{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:6px;height:clamp(210px,26vw,300px);padding:18px 22px 0;margin-bottom:18px;
+.shelf{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:6px;--sh:clamp(310px,29vw,330px);height:var(--sh);--P1:calc((var(--sh) - 18px) * .98 - 136px);--P2:calc((var(--sh) - 18px) * .92 - 122px);padding:18px 22px 0;margin-bottom:18px;
   background:
     radial-gradient(ellipse 70% 60% at 50% 100%,var(--glow),transparent 70%),
     linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.15) 30%,rgba(0,0,0,.25)),
@@ -790,8 +790,20 @@ footer{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
 .book-spine b{writing-mode:vertical-rl;transform:rotate(180deg);font:600 clamp(12px,1.25vw,15px)/1.15 "EB Garamond",Georgia,serif;letter-spacing:.04em;
   color:#EBD9A6;text-shadow:0 1px 0 rgba(0,0,0,.5);max-height:72%;text-align:center;padding:0 6px}
 .book .band{position:absolute;left:0;right:0;height:3px;background:linear-gradient(90deg,#7A6331,#E8CF8A,#7A6331);opacity:.85}
-.book .band.t{top:14px;box-shadow:0 7px 0 -1px rgba(232,207,138,.45)}
-.book .band.b{bottom:14px;box-shadow:0 -7px 0 -1px rgba(232,207,138,.45)}
+.book .band.t{top:14px}
+.book .band.b{bottom:14px}
+/* 06.12.2026 (Osama): issuer logos straight on the leather (light versions), Forage/Coursera at the foot; titles start on one line */
+.book .lg{flex:none;display:block;width:calc(100% - 14px);height:26px;margin:auto 0;object-fit:contain;filter:drop-shadow(0 1px 0 rgba(0,0,0,.45))}
+.book .lg-b{height:22px;margin:9px 0}
+.book .band.m,.book .band.m2{position:relative;left:auto;right:auto;flex:none;width:100%}
+.shelf.s1{--P:var(--P1)}.shelf.s2{--P:var(--P2)}
+.book:not(.wrapped) .book-spine{justify-content:flex-start;padding:17px 0 17px}
+.book:not(.wrapped) .book-spine b.ab{font-size:clamp(17px,1.6vw,21px);letter-spacing:.08em}
+.book-spine b.ab small{font-size:.5em;letter-spacing:0;margin-top:.15em}
+.book:not(.wrapped) .book-spine b{flex:none;height:var(--P);max-height:none;overflow:hidden;text-align:center;padding:12px 6px;box-sizing:border-box}
+.tome-logo{display:block;width:72%;height:70px;object-fit:contain;filter:drop-shadow(0 1px 0 rgba(0,0,0,.4))}
+.tome-logo.b{width:40%;height:36px;margin-top:6px;opacity:.95}
+.tome-logo[hidden]{display:none}
 @media (hover:hover) and (pointer:fine){.book:hover{transform:translateY(-12px) rotate(-1.5deg);filter:brightness(1.12)}}
 .book:focus-visible{outline:2px solid rgba(var(--sig),.9);outline-offset:4px;transform:translateY(-12px)}
 .book:active{transform:translateY(-6px) scale(.97)}
@@ -866,16 +878,22 @@ footer{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
   .tome-face.back{transform:rotateX(180deg);border-radius:8px 8px 0 0;padding:16px 20px}
   .tome-title{font-size:21px}.tome-meta{margin-top:8px;padding-top:10px;gap:6px}.tome-meta div{font-size:14px}
   .tome-mark{right:20px;height:50px}
-  .shelf{gap:4px;padding:14px 12px 0}
+  .shelf{gap:4px;padding:14px 12px 0;--sh:270px;--P1:calc((var(--sh) - 14px) * .98 - 119px);--P2:calc((var(--sh) - 14px) * .92 - 103px)}
   .book{width:calc(var(--bw) * .72)}
   .book-spine b{font-size:11.5px}
+  .book .lg{width:calc(100% - 9px);height:20px}
+  .book .lg-b{height:17px;margin:7px 0}
+  .book:not(.wrapped) .book-spine b{padding:9px 4px}
+  .book:not(.wrapped) .book-spine b.ab{font-size:15px}
+  .tome-logo{height:52px}.tome-logo.b{height:28px;margin-top:2px}
   .shelf-note{font-size:12.5px}
 }
 @media (prefers-reduced-motion:reduce){.tome-book,.tome-cover,.book{transition:none!important}.book.wrapped.nudge{animation:none}}
 /* 25.11.2026: the Lean Six Sigma book carries its belt path on the spine, bottom to top:
    Yellow filled (earned), then Green, Black and Master Black as empty dashed outlines still to go */
-.book.lss .book-spine{justify-content:flex-start;padding-top:30px}
-.book.lss .book-spine b{max-height:56%}
+.book.lss .lg{margin-bottom:9px}
+.book.lss .belt-path{position:relative;left:auto;right:auto;bottom:auto;flex:none;width:calc(100% - 18px);margin:0 0 auto;gap:4px}
+.book.lss .book-spine b{max-height:none}
 .belt-path{position:absolute;left:9px;right:9px;bottom:14px;display:flex;flex-direction:column;align-items:stretch;gap:7px}
 .belt-path::before{content:"";position:absolute;left:50%;top:-10px;bottom:4px;border-left:1.5px dotted rgba(235,217,166,.45);transform:translateX(-50%)}
 .bp{position:relative;height:6px;border-radius:1px;border:1.3px dashed rgba(235,217,166,.55);background:rgba(20,16,12,.55)}
@@ -893,7 +911,7 @@ footer{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
 .tome-belts small{font:600 10.5px/1 "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:#8B7A62}
 .tome-belts li.done small{color:#2E6B4A}
 .tome-belts li.next small{color:#9A7414}
-@media (max-width:720px){.belt-path{left:6px;right:6px;bottom:10px;gap:5px}.book.lss .book-spine{padding-top:22px}.tome-belts{margin-top:6px;padding-top:8px;gap:4px}.tome-belts li{font-size:13px}}
+@media (max-width:720px){.belt-path{left:6px;right:6px;bottom:10px;gap:5px}.book.lss .lg{margin-bottom:7px}.book.lss .belt-path{width:calc(100% - 12px);gap:3px}.tome-belts{margin-top:6px;padding-top:8px;gap:4px}.tome-belts li{font-size:13px}}
 
 /* ===== 24.11.2026 (Osama): beige second colour, cobalt for the main buttons (about 10%),
    deeper shadows round the project cards, and a darker grey-wood bookcase with a small 3D turn ===== */
@@ -1252,23 +1270,23 @@ whenFont(function(){fit();requestAnimationFrame(function(){el.classList.add('go'
          right. The ones in progress are wrapped and sealed. -->
     <div class="bookcase-wrap rv">
     <div class="bookcase" id="bookcase">
-      <div class="shelf">
+      <div class="shelf s1">
         <span class="bookend l" aria-hidden="true"></span>
-        <button type="button" class="book" style="--lea:#3E2A72;--bh:92%;--bw:70px;--i:0" data-title="Project Management Professional (PMP)®" data-org="Project Management Institute" data-status="Active" data-img="assets/cert-pmp.webp" data-alt="PMI Project Management Professional certificate for Osama Sunaallah" data-meta="Credential ID::4563576|Issued::Nov 2026|Valid to::Nov 2029" data-short="PMP®" aria-haspopup="dialog" aria-label="Open Project Management Professional (PMP)®"><span class="book-spine"><i class="band t"></i><b>Project Management Professional</b><i class="band b"></i></span></button>
-        <button type="button" class="book" style="--lea:#1E4A86;--bh:86%;--bw:64px;--i:1" data-title="Certified Associate in Project Management (CAPM)®" data-org="Project Management Institute" data-status="Active" data-img="assets/cert-capm.webp?v=2" data-alt="PMI Certified Associate in Project Management certificate for Osama Sunaallah" data-meta="Credential ID::4503012|Issued::Aug 2026|Valid to::Aug 2029" data-short="CAPM®" aria-haspopup="dialog" aria-label="Open Certified Associate in Project Management (CAPM)®"><span class="book-spine"><i class="band t"></i><b>Certified Associate in Project Management</b><i class="band b"></i></span></button>
+        <button type="button" class="book" style="--lea:#3B2470;--bh:95%;--bw:64px;--i:0" data-title="Project Management Professional (PMP)®" data-org="Project Management Institute" data-status="Active" data-img="assets/cert-pmp.webp" data-alt="PMI Project Management Professional certificate for Osama Sunaallah" data-meta="Credential ID::4563576|Issued::Nov 2026|Valid to::Nov 2029" data-logo="assets/logos/pmi.webp" data-short="PMP®" aria-haspopup="dialog" aria-label="Open Project Management Professional (PMP)®"><span class="book-spine"><i class="band t"></i><img class="lg" src="assets/logos/pmi-mark.webp" alt="" loading="lazy" decoding="async"><i class="band m"></i><b class="ab">PMP<small>®</small></b><i class="band b"></i></span></button>
+        <button type="button" class="book" style="--lea:#0E6577;--bh:92%;--bw:62px;--i:1" data-title="Certified Associate in Project Management (CAPM)®" data-org="Project Management Institute" data-status="Active" data-img="assets/cert-capm.webp?v=2" data-alt="PMI Certified Associate in Project Management certificate for Osama Sunaallah" data-meta="Credential ID::4503012|Issued::Aug 2026|Valid to::Aug 2029" data-logo="assets/logos/pmi.webp" data-short="CAPM®" aria-haspopup="dialog" aria-label="Open Certified Associate in Project Management (CAPM)®"><span class="book-spine"><i class="band t"></i><img class="lg" src="assets/logos/pmi-mark.webp" alt="" loading="lazy" decoding="async"><i class="band m"></i><b class="ab">CAPM<small>®</small></b><i class="band b"></i></span></button>
         <!-- 25.11.2026 (Osama): one book called "Lean Six Sigma". The belt path runs up the spine:
              Yellow is filled (earned); Green, Black and Master Black are empty outlines still to go. -->
-        <button type="button" class="book lss" style="--lea:#2C2824;--bh:86%;--bw:62px;--i:2" data-title="Lean Six Sigma" data-org="KnowWare International" data-status="In progress · Yellow Belt earned, Mar 2026" data-img="assets/cert-lss-yellow.webp" data-alt="Lean Six Sigma Yellow Belt certificate for Osama Sunaallah" data-meta="Current belt::Yellow|Path::1 of 4 belts" data-path="Yellow::Earned, Mar 2026|Green::Next|Black::To go|Master Black::To go" data-short="LSS" aria-haspopup="dialog" aria-label="Open Lean Six Sigma: Yellow Belt earned; Green, Black and Master Black still to go"><span class="book-spine"><i class="band t"></i><b>Lean Six Sigma</b><span class="belt-path" aria-hidden="true"><i class="bp master"></i><i class="bp"></i><i class="bp g"></i><i class="bp on"></i></span></span></button>
-        <button type="button" class="book" style="--lea:#1C5E46;--bh:95%;--bw:74px;--i:3" data-title="Professional Accreditation, Engineer (Industrial Engineering)" data-org="Saudi Council of Engineers" data-status="Active" data-img="assets/cert-sce.webp" data-alt="Saudi Council of Engineers professional accreditation certificate for Osama Sunaallah, Engineer, Industrial Engineering" data-meta="Membership ID::1265151|Issued::Jul 2026|Valid to::Jul 2027" data-short="SCE" aria-haspopup="dialog" aria-label="Open Professional Accreditation, Engineer (Industrial Engineering)"><span class="book-spine"><i class="band t"></i><b>Professional Engineer, SCE</b><i class="band b"></i></span></button>
+        <button type="button" class="book lss" style="--lea:#123C50;--bh:98%;--bw:64px;--i:2" data-title="Lean Six Sigma" data-org="KnowWare International" data-status="In progress · Yellow Belt earned, Mar 2026" data-img="assets/cert-lss-yellow.webp" data-alt="Lean Six Sigma Yellow Belt certificate for Osama Sunaallah" data-meta="Current belt::Yellow|Path::1 of 4 belts" data-path="Yellow::Earned, Mar 2026|Green::Next|Black::To go|Master Black::To go" data-logo="assets/logos/knowware.webp" data-short="LSS" aria-haspopup="dialog" aria-label="Open Lean Six Sigma: Yellow Belt earned; Green, Black and Master Black still to go"><span class="book-spine"><i class="band t"></i><img class="lg" src="assets/logos/knowware.webp" alt="" loading="lazy" decoding="async"><span class="belt-path" aria-hidden="true"><i class="bp master"></i><i class="bp"></i><i class="bp g"></i><i class="bp on"></i></span><i class="band m"></i><b>Lean Six Sigma</b><i class="band b"></i></span></button>
+        <button type="button" class="book" style="--lea:#2A2F4F;--bh:96%;--bw:66px;--i:3" data-title="Professional Accreditation, Engineer (Industrial Engineering)" data-org="Saudi Council of Engineers" data-status="Active" data-img="assets/cert-sce.webp" data-alt="Saudi Council of Engineers professional accreditation certificate for Osama Sunaallah, Engineer, Industrial Engineering" data-meta="Membership ID::1265151|Issued::Jul 2026|Valid to::Jul 2027" data-logo="assets/logos/sce.webp" data-short="SCE" aria-haspopup="dialog" aria-label="Open Professional Accreditation, Engineer (Industrial Engineering)"><span class="book-spine"><i class="band t"></i><img class="lg" src="assets/logos/sce.webp" alt="" loading="lazy" decoding="async"><i class="band m"></i><b>Professional Engineer</b><i class="band b"></i></span></button>
         <span class="bookend" aria-hidden="true"></span>
       </div>
       <!-- 06.12.2026 (Osama): a middle shelf for the course certificates, below the main ones and above "Soon" -->
-      <div class="shelf">
+      <div class="shelf s2">
         <span class="bookend l" aria-hidden="true"></span>
-        <button type="button" class="book" style="--lea:#7E2A4C;--bh:84%;--bw:60px;--i:0" data-title="Mastering Financial Management" data-org="Coursera, Alfaisal University &amp; KLD" data-status="Completed, Aug 2025" data-img="assets/cert-coursera-fm.webp" data-alt="Coursera Mastering Financial Management course certificate for Osama Sunaallah, by Alfaisal University and KLD" data-meta="Credential ID::E6BLT8IO1QVN|Issued::Aug 2025" data-short="Finance" aria-haspopup="dialog" aria-label="Open Mastering Financial Management"><span class="book-spine"><i class="band t"></i><b>Mastering Financial Management</b><i class="band b"></i></span></button>
-        <button type="button" class="book" style="--lea:#8A3A1E;--bh:88%;--bw:64px;--i:1" data-title="Management Consulting Simulation" data-org="PwC · Forage" data-status="Completed, Dec 2026" data-img="assets/cert-pwc-consulting.webp" data-alt="PwC Management Consulting Simulation certificate of completion for Osama Sunaallah, issued by Forage" data-meta="Issued::Dec 2026|Tasks::Business summary, divestiture interview guide, synergy presentation, Excel model|Code::6b15080225f6638ad6c099b8" data-short="PwC" aria-haspopup="dialog" aria-label="Open PwC Management Consulting Simulation"><span class="book-spine"><i class="band t"></i><b>PwC Management Consulting</b><i class="band b"></i></span></button>
-        <button type="button" class="book" style="--lea:#17565E;--bh:91%;--bw:66px;--i:2" data-title="Strategy Consulting Job Simulation" data-org="BCG · Forage" data-status="Completed, Dec 2026" data-img="assets/cert-bcg-strategy.webp" data-alt="BCG Strategy Consulting Job Simulation certificate of completion for Osama Sunaallah, issued by Forage" data-meta="Issued::Dec 2026|Tasks::Market research, financial modeling, survey design, data analysis, findings|Code::6b151edf25f6638ad6c3d625" data-short="BCG" aria-haspopup="dialog" aria-label="Open BCG Strategy Consulting Job Simulation"><span class="book-spine"><i class="band t"></i><b>BCG Strategy Consulting</b><i class="band b"></i></span></button>
-        <button type="button" class="book" style="--lea:#3F5A1E;--bh:85%;--bw:62px;--i:3" data-title="Data Analytics Job Simulation" data-org="Deloitte · Forage" data-status="Completed, Dec 2026" data-img="assets/cert-deloitte-data.webp" data-alt="Deloitte Data Analytics Job Simulation certificate of completion for Osama Sunaallah, issued by Forage" data-meta="Issued::Dec 2026|Tasks::Data analysis, forensic technology|Code::6b152b1f927347bdafe91625" data-short="Deloitte" aria-haspopup="dialog" aria-label="Open Deloitte Data Analytics Job Simulation"><span class="book-spine"><i class="band t"></i><b>Deloitte Data Analytics</b><i class="band b"></i></span></button>
+        <button type="button" class="book" style="--lea:#1E4492;--bh:96%;--bw:66px;--i:0" data-title="Mastering Financial Management" data-org="Coursera, Alfaisal University &amp; KLD" data-status="Completed, Aug 2025" data-img="assets/cert-coursera-fm.webp" data-alt="Coursera Mastering Financial Management course certificate for Osama Sunaallah, by Alfaisal University and KLD" data-meta="Credential ID::E6BLT8IO1QVN|Issued::Aug 2025" data-logo="assets/logos/alfaisal.webp" data-logo2="assets/logos/coursera.webp" data-short="Finance" aria-haspopup="dialog" aria-label="Open Mastering Financial Management"><span class="book-spine"><i class="band t"></i><img class="lg" src="assets/logos/alfaisal.webp" alt="" loading="lazy" decoding="async"><i class="band m"></i><b>Mastering Financial Management</b><i class="band m2"></i><img class="lg lg-b" src="assets/logos/coursera.webp" alt="" loading="lazy" decoding="async"><i class="band b"></i></span></button>
+        <button type="button" class="book" style="--lea:#A3381C;--bh:93%;--bw:64px;--i:1" data-title="Management Consulting Simulation" data-org="PwC · Forage" data-status="Completed, Dec 2026" data-img="assets/cert-pwc-consulting.webp" data-alt="PwC Management Consulting Simulation certificate of completion for Osama Sunaallah, issued by Forage" data-meta="Issued::Dec 2026|Tasks::Business summary, divestiture interview guide, synergy presentation, Excel model|Code::6b15080225f6638ad6c099b8" data-logo="assets/logos/pwc.webp" data-logo2="assets/logos/forage.webp" data-short="PwC" aria-haspopup="dialog" aria-label="Open PwC Management Consulting Simulation"><span class="book-spine"><i class="band t"></i><img class="lg" src="assets/logos/pwc.webp" alt="" loading="lazy" decoding="async"><i class="band m"></i><b>Management Consulting</b><i class="band m2"></i><img class="lg lg-b" src="assets/logos/forage.webp" alt="" loading="lazy" decoding="async"><i class="band b"></i></span></button>
+        <button type="button" class="book" style="--lea:#1D6B48;--bh:95%;--bw:66px;--i:2" data-title="Strategy Consulting Job Simulation" data-org="BCG · Forage" data-status="Completed, Dec 2026" data-img="assets/cert-bcg-strategy.webp" data-alt="BCG Strategy Consulting Job Simulation certificate of completion for Osama Sunaallah, issued by Forage" data-meta="Issued::Dec 2026|Tasks::Market research, financial modeling, survey design, data analysis, findings|Code::6b151edf25f6638ad6c3d625" data-logo="assets/logos/bcg.webp" data-logo2="assets/logos/forage.webp" data-short="BCG" aria-haspopup="dialog" aria-label="Open BCG Strategy Consulting Job Simulation"><span class="book-spine"><i class="band t"></i><img class="lg" src="assets/logos/bcg.webp" alt="" loading="lazy" decoding="async"><i class="band m"></i><b>Strategy Consulting</b><i class="band m2"></i><img class="lg lg-b" src="assets/logos/forage.webp" alt="" loading="lazy" decoding="async"><i class="band b"></i></span></button>
+        <button type="button" class="book" style="--lea:#1E211D;--bh:92%;--bw:64px;--i:3" data-title="Data Analytics Job Simulation" data-org="Deloitte · Forage" data-status="Completed, Dec 2026" data-img="assets/cert-deloitte-data.webp" data-alt="Deloitte Data Analytics Job Simulation certificate of completion for Osama Sunaallah, issued by Forage" data-meta="Issued::Dec 2026|Tasks::Data analysis, forensic technology|Code::6b152b1f927347bdafe91625" data-logo="assets/logos/deloitte.webp" data-logo2="assets/logos/forage.webp" data-short="Deloitte" aria-haspopup="dialog" aria-label="Open Deloitte Data Analytics Job Simulation"><span class="book-spine"><i class="band t"></i><img class="lg" src="assets/logos/deloitte.webp" alt="" loading="lazy" decoding="async"><i class="band m"></i><b>Data Analytics</b><i class="band m2"></i><img class="lg lg-b" src="assets/logos/forage.webp" alt="" loading="lazy" decoding="async"><i class="band b"></i></span></button>
         <span class="bookend" aria-hidden="true"></span>
       </div>
       <div class="shelf">
@@ -1293,7 +1311,7 @@ whenFont(function(){fit();requestAnimationFrame(function(){el.classList.add('go'
             <span class="tome-mark" aria-hidden="true"></span>
           </div>
           <div class="tome-cover" id="tomeCover">
-            <div class="tome-face front" aria-hidden="true"><span class="tome-frame"><b id="tomeShort"></b><i id="tomeFrontTitle"></i></span></div>
+            <div class="tome-face front" aria-hidden="true"><span class="tome-frame"><img class="tome-logo" id="tomeLogo" alt=""><b id="tomeShort"></b><i id="tomeFrontTitle"></i><img class="tome-logo b" id="tomeLogo2" alt=""></span></div>
             <div class="tome-face back tome-page tome-left">
               <button type="button" class="tome-img" id="tomeImgBtn" aria-label="View the certificate full size"><img id="tomeImg" alt=""></button>
               <span class="tome-hint">Tap the certificate to see it full size</span>
@@ -1430,7 +1448,7 @@ document.getElementById('lbClose').addEventListener('click',()=>lb.close());
     const d=b.dataset,lea=getComputedStyle(b).getPropertyValue('--lea');
     tome.style.setProperty('--lea',lea);
     $('tomeOrg').innerHTML=d.org;$('tomeTitle').innerHTML=d.title;$('tomeStatus').textContent='● '+d.status;
-    $('tomeShort').innerHTML=d.short;$('tomeFrontTitle').innerHTML=d.title;
+    $('tomeShort').innerHTML=d.short;for(const[id,u]of[['tomeLogo',d.logo],['tomeLogo2',d.logo2]]){const lg=$(id);if(u)lg.src=u;lg.hidden=!u}$('tomeFrontTitle').innerHTML=d.title;
     $('tomeMeta').innerHTML=d.meta.split('|').map(x=>{const p=x.split('::');return '<div><dt>'+p[0]+'</dt><dd>'+p[1]+'</dd></div>'}).join('');
     const bl=$('tomeBelts'),cols={Yellow:'#E0B21C',Green:'#2F8A4E',Black:'#151515','Master Black':'#151515'};
     if(d.path){bl.hidden=false;bl.innerHTML=d.path.split('|').map((x,i)=>{const p=x.split('::'),c=i===0?'done':(i===1?'next todo':'todo');return '<li class="'+c+'" style="--belt:'+(cols[p[0]]||'#888')+'"><i></i><span>'+p[0]+'</span><small>'+p[1]+'</small></li>'}).join('');}
