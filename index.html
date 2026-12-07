@@ -857,8 +857,7 @@ footer{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
   background:linear-gradient(90deg,rgba(0,0,0,.45),rgba(255,255,255,.08) 6%,transparent 20%),repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px),var(--lea,#3E2A72);
   box-shadow:6px 10px 30px rgba(0,0,0,.5)}
 .tome-frame{width:78%;height:82%;border:2px solid rgba(232,207,138,.7);outline:1px solid rgba(232,207,138,.35);outline-offset:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:16px}
-.tome-frame b{font:600 clamp(30px,3.4vw,44px)/1 "EB Garamond",Georgia,serif;color:#EBD9A6}
-.tome-frame i{font:italic 500 16px/1.35 "EB Garamond",Georgia,serif;color:#D9C68F}
+.tome-frame i{font:600 clamp(21px,2.2vw,27px)/1.25 "EB Garamond",Georgia,serif;color:#EBD9A6;text-wrap:balance}/* 07.12.2026 (Osama): logo + full certificate name only, no short title */
 .tome-face.back{transform:rotateY(180deg);border-radius:8px 0 0 8px;left:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
   background:linear-gradient(270deg,rgba(0,0,0,.14),transparent 9%),repeating-linear-gradient(0deg,rgba(120,90,50,.035) 0 1px,transparent 1px 4px),#F4ECDC}
 .tome-img{display:block;width:100%;padding:8px;border:0;background:#fff;cursor:zoom-in;box-shadow:0 8px 22px -10px rgba(60,40,20,.6);transform:rotate(-1.2deg)}
@@ -1312,7 +1311,7 @@ whenFont(function(){fit();requestAnimationFrame(function(){el.classList.add('go'
             <span class="tome-mark" aria-hidden="true"></span>
           </div>
           <div class="tome-cover" id="tomeCover">
-            <div class="tome-face front" aria-hidden="true"><span class="tome-frame"><img class="tome-logo" id="tomeLogo" alt=""><b id="tomeShort"></b><i id="tomeFrontTitle"></i><img class="tome-logo b" id="tomeLogo2" alt=""></span></div>
+            <div class="tome-face front" aria-hidden="true"><span class="tome-frame"><img class="tome-logo" id="tomeLogo" alt=""><i id="tomeFrontTitle"></i><img class="tome-logo b" id="tomeLogo2" alt=""></span></div>
             <div class="tome-face back tome-page tome-left">
               <button type="button" class="tome-img" id="tomeImgBtn" aria-label="View the certificate full size"><img id="tomeImg" alt=""></button>
               <span class="tome-hint">Tap the certificate to see it full size</span>
@@ -1449,7 +1448,7 @@ document.getElementById('lbClose').addEventListener('click',()=>lb.close());
     const d=b.dataset,lea=getComputedStyle(b).getPropertyValue('--lea');
     tome.style.setProperty('--lea',lea);
     $('tomeOrg').innerHTML=d.org;$('tomeTitle').innerHTML=d.title;$('tomeStatus').textContent='● '+d.status;
-    $('tomeShort').innerHTML=d.short;for(const[id,u]of[['tomeLogo',d.logo],['tomeLogo2',d.logo2]]){const lg=$(id);if(u)lg.src=u;lg.hidden=!u}$('tomeFrontTitle').innerHTML=d.title;
+    for(const[id,u]of[['tomeLogo',d.logo],['tomeLogo2',d.logo2]]){const lg=$(id);if(u)lg.src=u;lg.hidden=!u}$('tomeFrontTitle').innerHTML=d.title;
     $('tomeMeta').innerHTML=d.meta.split('|').map(x=>{const p=x.split('::');return '<div><dt>'+p[0]+'</dt><dd>'+p[1]+'</dd></div>'}).join('');
     const bl=$('tomeBelts'),cols={Yellow:'#E0B21C',Green:'#2F8A4E',Black:'#151515','Master Black':'#151515'};
     if(d.path){bl.hidden=false;bl.innerHTML=d.path.split('|').map((x,i)=>{const p=x.split('::'),c=i===0?'done':(i===1?'next todo':'todo');return '<li class="'+c+'" style="--belt:'+(cols[p[0]]||'#888')+'"><i></i><span>'+p[0]+'</span><small>'+p[1]+'</small></li>'}).join('');}
