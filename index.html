@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#151517">
 <meta name="color-scheme" content="dark">
-<title>Osama Sunaallah | Industrial Engineer</title>
+<title>Osama Sunaallah | Portfolio</title>
 <meta name="description" content="Portfolio of Osama Sunaallah, Industrial Engineer in supply chain and planning. Projects in procurement automation, supplier analytics, IoT and product design.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Osama Sunaallah | Industrial Engineer">
+<meta property="og:title" content="Osama Sunaallah | Portfolio">
 <meta property="og:description" content="Supply chain & planning engineer building practical systems: procurement automation, supplier analytics, IoT and product design.">
 <meta property="og:image" content="https://osamasunaallah.github.io/Portfolio/assets/og.png?v=17">
 <meta property="og:image:width" content="1200">
@@ -1006,7 +1006,7 @@ whenFont(function(){fit();requestAnimationFrame(function(){el.classList.add('go'
 <script>
 /* Stream first frame (20.11.2026): drawn instantly with a plain 2D canvas, using the same maths, strands and seeds as the
    live WebGL stream at its first frame. The live stream replaces it in the same frame it starts, so the stream is there the
-   moment the page opens. Until then it follows the scroll at the same 60% speed.
+   moment the page opens. Until then it moves with the page, like the live stream (07.12.2026: locked 1:1).
    With the opening screen up it is drawn just after the first paint instead (the screen covers it anyway). */
 (function(){var draw=function(){
   var c=document.querySelector('.stream-pre'),g=c&&c.getContext('2d');if(!g||!window.WebGLRenderingContext){if(c)c.remove();return}
@@ -1044,8 +1044,9 @@ whenFont(function(){fit();requestAnimationFrame(function(){el.classList.add('go'
     st=[[0,1,1],[.25,.335/.55,.5],[.5,.124/.55,0],[.75,.039/.55,0],[1,0,0]];
   st.forEach(function(z){var cc=mix(C1,HOT,z[2]);gr.addColorStop(z[0],'rgba('+cc.map(Math.round).join(',')+','+(z[1]*ba).toFixed(3)+')')});
   g.fillStyle=gr;g.fillRect(ax-r,ay-r,r*2,r*2);
-  var mv=function(){c.style.transform='translate3d(0,'+(-scrollY*.6).toFixed(1)+'px,0)'};addEventListener('scroll',mv,{passive:true});mv();
-  window.__streamPre=function(){removeEventListener('scroll',mv);c.remove()};
+  
+  var mv=function(){c.style.transform='translate3d(0,'+(-scrollY).toFixed(1)+'px,0)'};addEventListener('scroll',mv,{passive:true});mv();
+  window.__streamPre=function(){removeEventListener('scroll',mv);c.remove()};/* 07.12.2026: locked to the page, like the live stream */
 };if(document.getElementById('intro'))requestAnimationFrame(function(){setTimeout(draw,0)});else draw()})();
 </script>
 <a class="skip" href="#main">Skip to content</a>
@@ -1339,7 +1340,7 @@ whenFont(function(){fit();requestAnimationFrame(function(){el.classList.add('go'
 
 <footer>
   <div class="wrap foot">
-    <span>© 2026 Osama Sunaallah · Industrial Engineer</span>
+    <span>© 2026 Osama Sunaallah | Portfolio</span>
   </div>
 </footer>
 
@@ -1789,15 +1790,19 @@ function startStream(cv){
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   let R;try{R=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:innerWidth>=760,powerPreference:'high-performance'})}catch(e){cv.remove();return}
   R.setClearColor(0x000000,0);
-  const scene=new THREE.Scene(),cam=new THREE.Camera(),K=.6;
+  /* 07.12.2026 (Osama: "a large stream through all the website … when I scroll it doesn't move from its place, I move through it"):
+     LOCK = the stream is part of the page (scrolls 1:1 with the content, no glide). FIXED (a hook pinned to the screen) was tried and rejected. */
+  const scene=new THREE.Scene(),cam=new THREE.Camera(),FIXED=false,LOCK=true,K=FIXED?0:LOCK?1:.6;
   const cr=(a,b,c,d,u)=>{const u2=u*u,u3=u2*u;return .5*(2*b+(-a+c)*u+(2*a-5*b+4*c-d)*u2+(-a+3*b-3*c+d)*u3)};
   // control points [x, y, width, focus] in stream space (y in px from the top of the stream)
   function points(W,H,Hs,m){
     const P=[[W*1.12,-H*.08,50,1],[W*.8,H*.2,150,1],[W*(m?.42:.46),H*(m?.8:.72),22,1],[W*.7,H*.98,160,.95],[W*(m?.93:.87),H*1.25,140,.75]];
+    /* 07.12.2026 (Osama: "standing still and animating, not moving with my scroll"): only the hook, fixed on screen; its tail leaves at the bottom */
+    if(FIXED){P.push([W*(m?.98:.95),H*1.6,120,.6]);return P}
     const y0=H*1.25,y1=Hs-H*.75,n=Math.max(1,Math.round((y1-y0)/(H*.85)));
-    for(let i=1;i<n;i++){const odd=i%2;P.push([W*(odd?(m?.8:.66):(m?.95:.9)),y0+(y1-y0)*i/n,(m?90:130)+(odd?30:0),odd?.2:.3])}
+    for(let i=1;i<n;i++){const odd=i%2;P.push([W*(odd?(m?.18:.24):(m?.86:.8)),y0+(y1-y0)*i/n,(m?110:170)+(odd?40:0),odd?.85:.9])}/* 07.12.2026: wide, bright sweeps across every section */
     // the end: down the right side, then one low sweep out to the bottom-left under the contact text
-    P.push([W*(m?.92:.86),y1,m?100:140,.35],[W*(m?.9:.84),Hs-H*.4,m?100:150,.55],[W*.62,Hs-(m?170:190),m?90:130,.75],[W*.25,Hs-(m?140:150),m?70:110,.8],[-W*.2,Hs-(m?120:130),60,.8]);
+    P.push([W*(m?.92:.86),y1,m?110:160,.85],[W*(m?.9:.84),Hs-H*.4,m?110:160,.85],[W*.62,Hs-(m?170:190),m?90:130,.75],[W*.25,Hs-(m?140:150),m?70:110,.8],[-W*.2,Hs-(m?120:130),60,.8]);
     return P;
   }
   function sample(pts,step){
@@ -1820,10 +1825,10 @@ function startStream(cv){
       gl_Position=vec4(p.x/uRes.x*2.-1.,1.-p.y/uRes.y*2.,0.,1.);
     }`;
   // the stream passes behind the sliders and the footer: it fades out inside their boxes (uM, screen px, soft edges)
-  const MASK=`uniform vec4 uM[6];uniform float uPR;uniform vec2 uRes;
+  const MASK=`uniform vec4 uM[12];uniform float uPR,uDim;uniform vec2 uRes;
     float hide(){vec2 f=vec2(gl_FragCoord.x/uPR,uRes.y-gl_FragCoord.y/uPR);float h=0.;
-      for(int i=0;i<6;i++){vec4 r=uM[i];h=max(h,smoothstep(r.x-30.,r.x+4.,f.x)*smoothstep(r.z+30.,r.z-4.,f.x)*smoothstep(r.y-30.,r.y+4.,f.y)*smoothstep(r.w+30.,r.w-4.,f.y));}
-      return 1.-h;}`;
+      for(int i=0;i<12;i++){vec4 r=uM[i];h=max(h,smoothstep(r.x-30.,r.x+4.,f.x)*smoothstep(r.z+30.,r.z-4.,f.x)*smoothstep(r.y-30.,r.y+4.,f.y)*smoothstep(r.w+30.,r.w-4.,f.y));}
+      return (1.-h*.82)*uDim;}`;/* 07.12.2026: behind content it carries on faintly (18%), so it reads as one stream passing behind */
   const frag=MASK+`
     uniform vec3 uColor,uHot,uAlt;uniform float uFlow,uAlpha,uLight,uBlur,uGlint;
     varying float vU,vJ,vSide,vF,vS,vSeed;
@@ -1850,7 +1855,7 @@ function startStream(cv){
     void main(){float d=length(gl_PointCoord-.5);float a=smoothstep(.5,.05,d)*vA*uAlpha*hide();
       gl_FragColor=uLight>.5?vec4(uHot,a):vec4(uHot*a,a);}`;
   const U=(o)=>Object.assign({uRes:{value:new THREE.Vector2()},uScroll:{value:0},uTime:{value:0},uFlow:{value:0},uThick:{value:1.6},
-    uBlur:{value:4},uGlint:{value:1},uAlpha:{value:1},uLight:{value:0},uPR:{value:1},uM:{value:[0,1,2,3,4,5].map(()=>new THREE.Vector4(-9e3,-9e3,-9e3,-9e3))},
+    uBlur:{value:4},uGlint:{value:1},uAlpha:{value:1},uLight:{value:0},uPR:{value:1},uDim:{value:1},uM:{value:Array.from({length:12},()=>new THREE.Vector4(-9e3,-9e3,-9e3,-9e3))},
     uColor:{value:new THREE.Color('#E5D3B3')},uHot:{value:new THREE.Color('#FFF8EC')},uAlt:{value:new THREE.Color('#F2E6D0')}},o);
   const mat=(u,v,f)=>new THREE.ShaderMaterial({uniforms:u,vertexShader:v,fragmentShader:f,transparent:true,depthTest:false,depthWrite:false,blending:THREE.AdditiveBlending});
   /* 01.12.2026 (Osama: the stream looked too faint): thicker strands and a wider, brighter glow */
@@ -1870,9 +1875,11 @@ function startStream(cv){
   const all=[glow,lines,sparks,bloom];all.forEach(o=>{o.frustumCulled=false;scene.add(o)});
   let apex=[0,0],key='',boxes=[];
   // page-space boxes of the skills, the sliders and the footer (re-read on every rebuild)
-  const readBoxes=()=>{boxes=[...document.querySelectorAll('#skills,.cert-marquee,.work-loop,footer')].slice(0,6).map(e=>{const r=e.getBoundingClientRect();return [r.left,r.top+scrollY,r.right,r.bottom+scrollY]})};
+  /* 07.12.2026 (Osama: "move through all [sections] but go behind them so it doesn't hide them"): every heading, text block and card is a box */
+  const BOXSEL='.hero h1,.hero .cta,.hero .creds,.hero .glass,#about h2,#about p,#skills,.xp .sec-head,.xp-list,#work .sec-head,#work .filters,#work article.card,.vg-word,.vg-stage,#credentials .sec-head,.bookcase-wrap,.contact h2,.contact p,.contact .btn,.cert-marquee,.work-loop,footer';
+  const readBoxes=()=>{boxes=[...document.querySelectorAll(BOXSEL)].map(e=>{const r=e.getBoundingClientRect();return [r.left,r.top+scrollY,r.right,r.bottom+scrollY]}).filter(b=>b[2]>b[0]&&b[3]>b[1])};
   function build(){
-    const W=innerWidth,H=innerHeight,m=W<760,max=Math.max(0,document.documentElement.scrollHeight-H),Hs=max*K+H,k=W+'x'+H+'x'+Math.round(Hs);
+    const W=innerWidth,H=innerHeight,m=W<760,max=Math.max(0,document.documentElement.scrollHeight-H),Hs=FIXED?H:max*K+H,k=W+'x'+H+'x'+Math.round(Hs);
     readBoxes();if(k===key)return;key=k;
     const P=points(W,H,Hs,m),S=sample(P,m?18:13),n=S.length;apex=[P[2][0],P[2][1]];bloomG.attributes.aP.array.set([...apex,...apex,...apex,...apex]);bloomG.attributes.aP.needsUpdate=true;bloom.material.uniforms.uSize.value=m?220:320;
     const aP=new Float32Array(n*4),aN=new Float32Array(n*4),aW=new Float32Array(n*2),aF=new Float32Array(n*2),aS=new Float32Array(n*2),aU=new Float32Array(n*2),aSide=new Float32Array(n*2),idx=[];
@@ -1906,18 +1913,21 @@ function startStream(cv){
       o.material.blending=L?THREE.NormalBlending:THREE.AdditiveBlending;o.material.needsUpdate=true}
     glow.material.uniforms.uAlpha.value=L?.07:.09;lines.material.uniforms.uAlpha.value=L?.5:1;sparks.material.uniforms.uAlpha.value=L?.5:.9;bloom.material.uniforms.uAlpha.value=L?.16:.55;
   }
-  let W=0,H=0,sp=scrollY*K,vel=0,flow=0,time=0,last=0,lastY=scrollY,skip=false;
+  const heroEl=document.querySelector('.hero');let W=0,H=0,sp=scrollY*K,vel=0,flow=0,time=0,last=0,lastY=scrollY,skip=false;
   function size(){W=innerWidth;H=innerHeight;const pr=Math.min(devicePixelRatio||1,1);/* 25.11.2026: soft glowing lines, so 1x is enough; full-screen at 1.5x was the heaviest layer. 27.11.2026 (Osama: "remove the lagging"): 0.75x, the soft lines look the same and the GPU does ~45% less */R.setPixelRatio(pr);R.setSize(W,H,false);for(const o of all)o.material.uniforms.uPR.value=pr;build()}
   function frame(now){
     const dt=Math.min(.05,(now-(last||now))/1000);last=now;
     if(!document.hidden){
-      const target=scrollY*K;sp=reduce?target:sp+(target-sp)*Math.min(1,dt*6);/* 01.12.2026: a softer glide behind the scroll */ // fast spring: the stream glides with the scroll
-      const dy=Math.abs(scrollY-lastY);lastY=scrollY;vel+=(Math.min(1,dy/30)-vel)*Math.min(1,dt*6);
-      if(!reduce){time+=dt;flow+=dt*(1+vel*4)}
-      for(const o of all){const u=o.material.uniforms;u.uRes.value.set(W,H);u.uScroll.value=sp;u.uTime.value=time;u.uFlow.value=flow}
-      for(const o of all){const M=o.material.uniforms.uM.value;for(let i=0;i<6;i++){const b=boxes[i];if(b)M[i].set(b[0],b[1]-scrollY,b[2],b[3]-scrollY);else M[i].set(-9e3,-9e3,-9e3,-9e3)}}
+      const target=scrollY*K;sp=reduce||LOCK?target:sp+(target-sp)*Math.min(1,dt*6);/* 01.12.2026: a softer glide behind the scroll */ // fast spring: the stream glides with the scroll
+      const dy=Math.abs(scrollY-lastY),scrolled=dy>0;lastY=scrollY;vel+=(Math.min(1,dy/30)-vel)*Math.min(1,dt*6);
+      if(!reduce){time+=dt;flow+=dt*(FIXED||LOCK?1:1+vel*4)}
+      /* 07.12.2026 (Osama: "yes, dim it"): full strength in the hero, dimmed to a third behind the text further down */
+      const hh=heroEl?heroEl.offsetHeight:H,dz=Math.max(0,Math.min(1,(scrollY-hh*.3)/(hh*.5))),dim=FIXED?1-.68*dz*dz*(3-2*dz):1;
+      for(const o of all){const u=o.material.uniforms;u.uRes.value.set(W,H);u.uScroll.value=sp;u.uTime.value=time;u.uFlow.value=flow;u.uDim.value=dim}
+      const vis=boxes.filter(b=>b[3]-scrollY>-60&&b[1]-scrollY<H+60).slice(0,12);
+      for(const o of all){const M=o.material.uniforms.uM.value;for(let i=0;i<12;i++){const b=vis[i];if(b)M[i].set(b[0],b[1]-scrollY,b[2],b[3]-scrollY);else M[i].set(-9e3,-9e3,-9e3,-9e3)}}
       // while the page is not scrolling the stream only drifts slowly: draw every other frame (30 fps) to halve the GPU work
-      const calm=!reduce&&vel<.03&&Math.abs(target-sp)<.5;skip=calm&&!skip;
+      const calm=!reduce&&vel<.03&&Math.abs(target-sp)<.5&&!scrolled;skip=calm&&!skip;
       if(!skip||first)R.render(scene,cam);
       if(first){first=false;cv.classList.add('on');if(window.__streamPre){window.__streamPre();window.__streamPre=null}}
     }
