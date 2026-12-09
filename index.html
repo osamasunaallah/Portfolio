@@ -218,6 +218,8 @@ section{position:relative}
 @media (max-width:860px){.card{grid-column:span 12}}
 .card-media{position:relative;aspect-ratio:1200/627;overflow:hidden;background:var(--card-2)}
 .card-media img{width:100%;height:100%;object-fit:cover;transition:transform .4s var(--ease)}
+.card-media .card-film{display:block;width:100%;height:100%;object-fit:cover;transition:transform .4s var(--ease)}
+@media (hover:hover) and (pointer:fine){.card:hover .card-media .card-film{transform:scale(1.03)}}
 @media (hover:hover) and (pointer:fine){.card:hover .card-media img{transform:scale(1.05)}}
 .card-media .tag{position:absolute;left:14px;top:14px;font:600 12.5px "EB Garamond",Georgia,serif;padding:6px 10px;border-radius:999px;background:rgba(7,9,13,.82);color:#ECF1F7}
 .card-body{padding:24px 26px 26px;display:flex;flex-direction:column;gap:12px;flex:1}
@@ -1099,7 +1101,7 @@ whenFont(function(){fit();requestAnimationFrame(function(){el.classList.add('go'
         <div class="glass g2"><img src="assets/proj-supplier-scorecard.webp?v=2" alt=""></div>
         <div class="glass g3 device"><div class="dev3d" data-dev="hero"></div></div>
         <div class="glass g4 device"><div class="bottle3d" data-bottles="cap"></div></div>
-        <div class="stage-tag t1"><span class="sq"><svg class="i" aria-hidden="true"><use href="#i-cube"/></svg></span><div><b>4 projects</b><small>Supply chain, IoT, Product</small></div></div>
+        <div class="stage-tag t1"><span class="sq"><svg class="i" aria-hidden="true"><use href="#i-cube"/></svg></span><div><b>5 projects</b><small>AI, Supply chain, IoT, Product</small></div></div>
       </div>
     </div>
   </div>
@@ -1168,6 +1170,14 @@ whenFont(function(){fit();requestAnimationFrame(function(){el.classList.add('go'
       </div>
     </div>
     <div class="work rv-st" id="workGrid">
+      <article class="card" data-cat="sc">
+        <div class="card-media"><span class="tag">AI agents, 3D</span><video class="card-film" src="assets/proj-supply-chain-office.mp4" poster="assets/proj-supply-chain-office.webp" width="1200" height="626" autoplay muted loop playsinline preload="metadata" aria-label="3D animation: Osama at his executive desk, typing at a curved monitor, with his nameplate in front"></video></div>
+        <div class="card-body">
+          <h3>Supply Chain Office</h3>
+          <p>Five AI colleagues that sort my inbox, file documents, update the trackers, audit orders and prepare reports. Walk through the office in 3D; nothing leaves without my approval.</p>
+          <div class="card-foot"><a class="link" href="https://osamasunaallah.github.io/Supply-Chain-Office/" target="_blank" rel="noopener">View project <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+        </div>
+      </article>
       <article class="card" data-cat="sc">
         <div class="card-media live" data-live="sc"><span class="tag">Excel + VBA, live</span>
           <div class="md" role="img" aria-label="Live preview: purchase requests move through PO, received and invoiced, with the counts updating">
@@ -2056,6 +2066,13 @@ document.querySelectorAll('.btn,.card-foot .link').forEach(function(b){[].slice.
     const go=()=>{place();const t0=performance.now();(function wait(){if((big()&&big().ready())||performance.now()-t0>1500)setTimeout(out,40);else setTimeout(wait,60)})();setTimeout(()=>{if(root.classList.contains('vg-leaving')&&!busy)root.classList.remove('vg-leaving')},4500)};   // never left dark
     go()}   // straight away: waiting for the load event (every image) kept the screen dark for seconds
 })();
+</script>
+<script>
+/* project card films: play only while on screen, and never under reduced motion */
+(function(){var vs=document.querySelectorAll('.card-film');if(!vs.length)return;
+var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+vs.forEach(function(v){v.removeAttribute('autoplay');v.pause();if(reduce)return;
+new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var p=v.play();if(p&&p.catch)p.catch(function(){})}else v.pause()})},{threshold:.2}).observe(v)})})();
 </script>
 </body>
 </html>
