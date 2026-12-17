@@ -90,7 +90,10 @@ function animate(u,t){
 let px=0,py=0,tx=0,ty=0;
 function render(u){
   const w=canvas.width,h=canvas.height,ratio=w/h,t=u*tau;
-  const [cx,cy,span]=camera(t,ratio),s=w/span;
+  let [cx,cy,span]=camera(t,ratio);
+  // 17.12.2026: in a tall narrow box (the phone layout) show the photo's full height, so the whole tower fits
+  if(ratio<.75){span=ratio*667;cy=333.5;cx=Math.min(1000-span/2,Math.max(span/2,cx))}
+  const s=w/span;
   g.setTransform(s,0,0,s,w/2-s*cx,h/2-s*cy);
   g.drawImage(photo,0,0,1000,2000/3);
   g.save();animate(u,t);g.restore();
