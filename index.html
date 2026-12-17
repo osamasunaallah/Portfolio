@@ -587,7 +587,7 @@ sup{line-height:0;position:relative;vertical-align:baseline;top:-.5em}
 .xp{position:relative}
 /* 17.12.2026 (Osama: "change each figure when I can see most of it … the second takes more scroll than the others … play with the scroll"):
    the section is a tall runway and its content stays pinned to the screen; the three scenes (and roles) each get the same scroll length */
-.xp.sec{height:190svh;padding:0}/* 17.12.2026 (Osama: "shorter scroll"): 90vh of pinned scroll, 30vh per role (was 165vh) */
+.xp.sec{height:150svh;padding:0}/* 17.12.2026 (Osama: "make the scroll shorter" again): 50vh of pinned scroll */
 .xp-pin{position:sticky;top:0;height:100svh;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;justify-content:center;padding:84px 0 40px;box-sizing:border-box}
 .xp-pin>.wrap{width:100%}
 /* 17.12.2026 (Osama: "towers on the right, a bit smaller; make the blending better"): the scenes fill the right 60% only
@@ -619,6 +619,43 @@ sup{line-height:0;position:relative;vertical-align:baseline;top:-.5em}
   .xp-co{font-size:26px}
   .xp-dot,.xp-row:first-child .xp-line{top:52px}.xp-row:last-child .xp-line{height:52px}
   .xp-logo{width:64px;border-radius:16px}
+}
+/* 17.12.2026 (Osama: "experience on the left and the backgrounds on the right, everything smaller in the mobile version only"; then "the dots are misaligned, the texts too large, the section much bigger than the text"):
+   phones get the desktop layout in miniature, and the pinned block is only as tall as its content (the runway below it gives the scroll) */
+@media (max-width:760px){
+  .xp-pin{padding:70px 0 24px;justify-content:center}/* pinned full screen like the web, so the three scenes play out before the page moves on */
+  .xp-pin .sec-head{margin-bottom:4px}
+  .xp-pin .sec-head h2{font-size:22px!important;line-height:1.05}
+  .xp-pin .xp-list{max-width:72%;margin:0}
+  .xp-pin .xp-row{grid-template-columns:58px 10px minmax(0,1fr);column-gap:6px;align-items:start}
+  .xp-pin .xp-rail{grid-column:2;grid-row:1;align-self:stretch}
+  .xp-pin .xp-when{grid-column:1;grid-row:1;display:block;text-align:right;padding:20px 0}
+  .xp-pin .xp-role{grid-column:3;grid-row:1;padding:20px 0;gap:6px;align-items:flex-start}
+  .xp-pin .xp-row+.xp-row .xp-role{border-top:1px solid var(--line)}
+  .xp-pin .xp-big{font-size:18px;line-height:18px}
+  .xp-pin .xp-when small{margin-top:3px;font-size:7.5px;line-height:1.2;letter-spacing:-.02em}
+  .xp-pin .xp-logo{width:22px;border-radius:6px}
+  .xp-pin .xp-co{font-size:11.5px;line-height:1.1}
+  .xp-pin .xp-title{margin-top:2px;font-size:9px;line-height:1.2}
+  .xp-pin .xp-role small{margin-top:1px;font-size:7.5px}
+  .xp-pin .xp-dot{width:9px;height:9px;margin:-4.5px 0 0 -4.5px;top:29px}
+  .xp-pin .xp-row:first-child .xp-line{top:29px}.xp-pin .xp-row:last-child .xp-line{height:29px}
+  .xp-pin .xp-row.lit .xp-dot{transform:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 18%,transparent),0 0 10px var(--c)}
+  .xp-bg{left:42%;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 40%),linear-gradient(180deg,transparent 0,#000 14%,#000 86%,transparent 100%);-webkit-mask-composite:source-in;
+    mask-image:linear-gradient(90deg,transparent 0,#000 40%),linear-gradient(180deg,transparent 0,#000 14%,#000 86%,transparent 100%);mask-composite:intersect}
+  .xp-bg::after{display:none}
+}
+/* 17.12.2026 (Osama: "fix", screenshot of the certifications with the stream behind them): brighter second line and a dark halo so the text reads over the stream and the globe */
+.hero .creds .cred b,.hero .creds .cred small{text-shadow:0 1px 12px rgba(3,11,29,.95),0 0 3px rgba(3,11,29,.9)}
+.hero .creds .cred small{color:rgba(255,246,230,.78)}
+/* 17.12.2026 (Osama: "projects make fit well", "remove empty spaces between sections"): phones only */
+@media (max-width:760px){
+  main>.sec:not(.xp){padding:22px 0}main>.contact{padding:24px 0 30px}main .sec-head{margin-bottom:16px}
+  .work.work-track>.card{flex-basis:68vw!important}
+  .work.work-track>.card .card-body{padding:14px 16px 16px;gap:8px}
+  .work.work-track>.card h3{font-size:19px}
+  .work.work-track>.card p{font-size:14px;line-height:1.45}
+  .work.work-track>.card .card-foot .link{padding:8px 14px;font-size:13px}
 }
 /* project links as pills (mint in dark theme) + category view without the slider (19.11.2026) */
 .card-foot{gap:10px;align-items:center}
@@ -1007,6 +1044,90 @@ a,button,summary,label,select,[role="button"]{touch-action:manipulation;-webkit-
 @keyframes starDrift{from{translate:0 0}to{translate:0 calc(var(--sh,900px) * -1)}}
 @keyframes starTwinkle{from{opacity:.25}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.stars i{animation:none}}
+/* 17.12.2026 (Osama: "mobile view sizes are different from web, don't affect the web design at all"): phones only */
+@media (max-width:760px){
+  /* landing: the name block sits in the middle of the space between the nav and the globe; the three certifications are equal centred columns */
+  .hero{align-items:flex-start;padding:calc(50svh - 200px) 0 24px}
+  .hero .creds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;width:100%}
+  .hero .creds .cred{flex-direction:column;align-items:center;justify-content:flex-start;text-align:center!important;gap:4px;padding:0 4px!important}
+  .hero .creds .cred+.cred{border-left:1px solid var(--line-2)}
+  /* skills: smaller chips, more per line */
+  .sg .chips{gap:5px}
+  .sg .chips .chip{font-size:12px;padding:4px 9px}
+  .sg h4{font-size:15px}
+  /* projects: every thumbnail the same shape, text in one size */
+  .work.work-track>.card .card-media,.work.work-track>.card .card-media.device,.work.work-track>.card .card-media.live{aspect-ratio:16/11!important}
+  .work.work-track>.card .card-media .tag{font-size:11px;padding:4px 8px;left:10px;top:10px}
+  .work.work-track>.card h3{font-size:18px!important;line-height:1.15}
+  .work.work-track>.card p{font-size:13.5px!important;line-height:1.45}
+  /* bookshelf a bit smaller */
+  .shelf{--sh:226px;padding:12px 10px 0}
+  .book{width:calc(var(--bw) * .6)}
+  .book-spine b{font-size:10px}
+  .book:not(.wrapped) .book-spine b.ab{font-size:13px}
+  .book .lg{height:17px}.book .lg-b{height:14px;margin:6px 0}
+}
+/* 17.12.2026 (Osama: "check all the titles and pills with aligned sizes", "landing page texts a bit smaller", Experience "still too big for the text and too tall, make more of the scene appear"): phones only */
+@media (max-width:760px){
+  .hero h1{font-size:16.5vw!important}
+  .hero .creds .cred b{font-size:12px!important}.hero .creds .cred small{font-size:10px!important}
+  .hero .creds .cred .dot .i{width:14px;height:14px}
+  /* one title size for every section */
+  main .sec-head h2,main section>.wrap>h2,.about h2,.contact h2,.xp-pin .sec-head h2{font-size:30px!important;line-height:1.02}
+  /* one pill family: buttons 14px / 42px tall, filters and card links 13px / 36px */
+  .btn,.contact .btn{font-size:14px!important;min-height:42px;padding-top:0;padding-bottom:0}
+  .filters .filter{font-size:13px!important;min-height:36px;padding:0 14px!important}
+  .work.work-track>.card .card-foot .link{font-size:13px!important;min-height:36px;padding:0 14px!important;display:inline-flex;align-items:center}
+  /* Experience: shorter runway, the scene fills most of the screen behind the roles */
+  .xp.sec{height:135svh}
+  .xp-bg{left:36%!important;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 34%),linear-gradient(180deg,transparent 0,#000 8%,#000 92%,transparent 100%)!important;
+    mask-image:linear-gradient(90deg,transparent 0,#000 34%),linear-gradient(180deg,transparent 0,#000 8%,#000 92%,transparent 100%)!important}
+}
+/* 17.12.2026 (Osama, screen recording: "the streamline appears above the globe when scrolling, make it below everything"): on every width the Earth clip
+   sits above the stream layer, cut to the Earth's disc by a script (so space stays see-through), fully opaque, and it no longer fades out while the hero scrolls away */
+:root[data-theme="dark"] .hero-film{z-index:1;animation:none!important;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 18%,#000 90%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 18%,#000 90%,transparent 100%)}
+.hero-film video.on{opacity:1}
+/* 17.12.2026 (Osama, phone screenshots): phones only */
+@media (max-width:760px){
+  /* the stream passes behind the Earth: the clip sits above the stream layer, cut to the Earth's disc (video 1600x904: centre 800,1193, radius 691), so space stays see-through */
+  /* languages on one line */
+  .sg:last-child .chips{flex-wrap:nowrap}
+  .sg:last-child .chips .chip{font-size:11px;padding:4px 8px;white-space:nowrap}
+  /* Experience: year, dot and role centred in each row, so the dots sit midway between the dividers */
+  .xp-pin .xp-when{display:flex;flex-direction:column;justify-content:center;align-items:flex-end;position:relative}
+  .xp-pin .xp-when small{position:absolute;right:0;top:calc(50% + 11px);margin:0;white-space:nowrap}/* the year sits on the dot's line, the dates hang under it */
+  .xp-pin .xp-role{align-items:center}
+  .xp-pin .xp-row{align-items:stretch}
+  .xp-pin .xp-dot{top:50%}
+  .xp-pin .xp-row:first-child .xp-line{top:50%}.xp-pin .xp-row:last-child .xp-line{height:50%}
+  /* the footer joins the Contact section: no rule between them, the Contact glow runs on under it */
+  .contact{overflow:clip;overflow-clip-margin:70px}/* the glow runs under the footer only, not below the page end */
+  footer{border-top:0;padding-top:4px}
+}
+/* 17.12.2026 (Osama: Experience "too long, make it fit the text only, small, on the right side, better gradient, make the full tower appear";
+   VeriGate word "transparent where it touches the figure, solid where it doesn't"; Soon labels "too big"; "too much space in the contact section"): phones only */
+@media (max-width:760px){
+  /* Experience: the frozen block is only as tall as its text and sits mid-screen; a short runway (about 90px per role) plays the three scenes */
+  .xp.sec{height:auto!important}
+  .xp-pin{position:relative;top:auto;height:auto;padding:10px 0 14px;justify-content:flex-start}/* not frozen: a frozen block shorter than the screen needs an empty runway that showed as a stretching gap */
+  .xp-pin .xp-list{max-width:64%}
+  .xp-bg{left:50%!important;top:0;bottom:0;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.55) 18%,#000 40%),linear-gradient(180deg,transparent 0,#000 14%,#000 86%,transparent 100%)!important;
+    mask-image:linear-gradient(90deg,transparent 0,rgba(0,0,0,.55) 18%,#000 40%),linear-gradient(180deg,transparent 0,#000 14%,#000 86%,transparent 100%)!important}
+  /* VeriGate: letters over the device are a clean outline (no tint), the rest stays solid */
+  .vg-word .vw-solid{opacity:1}
+  .vg-word .vw-line i{color:transparent;-webkit-text-stroke:1px #E5D3B3}
+  /* Soon labels fit the book spines */
+  .book em{font-size:6.5px;letter-spacing:.04em;padding:2px 2px;bottom:8px;max-width:calc(100% - 4px)}
+  /* Contact: tighter */
+  .contact h2{margin-bottom:14px!important}
+  main>.contact{padding:18px 0 8px}
+  footer{padding:6px 0 calc(18px + env(safe-area-inset-bottom,0px))}
+}
+/* 17.12.2026 (Osama: "make verigate in the projects a bit larger and in the middle of the thumbnail"): phones only; the device box fills the thumbnail, centred under the tag */
+@media (max-width:760px){
+  .work.work-track>.card .card-media.device .dev3d{top:4%;bottom:4%;left:0;right:0}
+}
 </style>
 </head>
 <body>
@@ -1154,7 +1275,7 @@ whenFont(function(){fit();requestAnimationFrame(function(){el.classList.add('go'
     </div>
     <div class="skill-groups rv-st" id="skills">
       <div class="sg"><h4>Supply Chain &amp; Operations</h4><div class="chips"><span class="chip">Procurement</span><span class="chip">MRP</span><span class="chip">Purchase Requisitions</span><span class="chip">Supplier Evaluation</span><span class="chip">Warehouse Operations</span><span class="chip">Process Improvement</span></div></div>
-      <div class="sg"><h4>Tools</h4><div class="chips"><span class="chip">Excel &amp; VBA</span><span class="chip">Power BI</span><span class="chip">Microsoft Office</span><span class="chip">Odoo ERP</span><span class="chip">Microtec</span><span class="chip">SolidWorks</span><span class="chip">Arduino &amp; IoT</span><span class="chip">Front-End Design</span><span class="chip">Claude AI</span><span class="chip">Canva</span></div></div>
+      <div class="sg"><h4>Tools</h4><div class="chips"><span class="chip">Excel &amp; VBA</span><span class="chip">Power BI</span><span class="chip">Microsoft Office</span><span class="chip">Odoo ERP</span><span class="chip">SolidWorks</span><span class="chip">Arduino &amp; IoT</span><span class="chip">Front-End Design</span><span class="chip">Claude AI</span><span class="chip">Canva</span></div></div>
       <div class="sg"><h4>Project &amp; People</h4><div class="chips"><span class="chip">Project Management</span><span class="chip">Risk Management</span><span class="chip">Agile &amp; Waterfall</span><span class="chip">Problem Solving</span><span class="chip">Cross-Functional Coordination</span><span class="chip">Leadership</span><span class="chip">Time Management</span><span class="chip">Mentoring</span></div></div>
       <div class="sg"><h4>Languages</h4><div class="chips"><span class="chip">Arabic (Native)</span><span class="chip">English (Fluent)</span><span class="chip">Spanish (Beginner)</span></div></div>
     </div>
@@ -1694,7 +1815,7 @@ if(mounts.length){
 (function(){
   var rows=[].slice.call(document.querySelectorAll('.xp-row'));if(!rows.length)return;
   // 17.12.2026: the Experience background scenes; only the lit role's scene plays, and only while the section is near the screen
-  var xs=document.getElementById('experience'),xf=[].slice.call(xs.querySelectorAll('.xp-bg iframe')),xOn=0,xNear=false;
+  var xs=document.getElementById('experience'),xPin=xs.querySelector('.xp-pin'),xf=[].slice.call(xs.querySelectorAll('.xp-bg iframe')),xOn=0,xNear=false;
   function xSync(){xf.forEach(function(f,i){try{f.contentWindow.postMessage(xNear&&i===xOn?'play':'pause','*')}catch(e){}})}
   xf.forEach(function(f){f.addEventListener('load',xSync)});
   if('IntersectionObserver' in window)new IntersectionObserver(function(es){xNear=es[0].isIntersecting;xSync()},{rootMargin:'100px 0px'}).observe(xs);
@@ -1706,7 +1827,7 @@ if(mounts.length){
     ticking=false;if(!near)return;
     // 17.12.2026 (Osama: "all 3 wallpapers walk with the experience"): one progress value Q (0..3) runs over the pinned part of the runway
     // (equal scroll per scene); role i lights, its line fills and its Riyadh scene shows as Q passes i, so roles and scenes move together
-    var xr=xs.getBoundingClientRect(),Q=reduce?3:3*Math.max(0,Math.min(1,-xr.top/Math.max(1,xr.height-innerHeight))),on=Math.max(0,Math.min(2,Math.floor(Q)));
+    var xr=xs.getBoundingClientRect(),xt=parseFloat(getComputedStyle(xPin).top)||0,xh=xPin.offsetHeight,Q=reduce?3:3*Math.max(0,Math.min(1,getComputedStyle(xPin).position==='sticky'?(xt-xr.top)/Math.max(1,xr.height-xh):(innerHeight-xh-xr.top)/Math.max(1,innerHeight-xh-66))),/* phones (not frozen): the three roles play while the whole block is on screen */on=Math.max(0,Math.min(2,Math.floor(Q)));
     rows.forEach(function(r,i){
       var p=Math.max(0,Math.min(1,Q-i)).toFixed(3);
       if(p!==last[i]){last[i]=p;r.style.setProperty('--p',p)}
@@ -1859,7 +1980,7 @@ function startStream(cv){
   R.setClearColor(0x000000,0);
   /* 07.12.2026 (Osama: "a large stream through all the website … when I scroll it doesn't move from its place, I move through it"):
      LOCK = the stream is part of the page (scrolls 1:1 with the content, no glide). FIXED (a hook pinned to the screen) was tried and rejected. */
-  const scene=new THREE.Scene(),cam=new THREE.Camera(),FIXED=false,LOCK=true,K=FIXED?0:LOCK?1:.6;
+  const scene=new THREE.Scene(),cam=new THREE.Camera(),FIXED=true,LOCK=true,/* 17.12.2026 (Osama, screen recording: "the streamline is still moving with the scroll"): FIXED, the stream stays still on screen while the page scrolls */K=FIXED?0:LOCK?1:.6;
   const cr=(a,b,c,d,u)=>{const u2=u*u,u3=u2*u;return .5*(2*b+(-a+c)*u+(2*a-5*b+4*c-d)*u2+(-a+3*b-3*c+d)*u3)};
   // control points [x, y, width, focus] in stream space (y in px from the top of the stream)
   function points(W,H,Hs,m){
@@ -1881,21 +2002,22 @@ function startStream(cv){
   }
   const vert=`
     attribute vec2 aP,aN;attribute float aW,aF,aS,aU,aSide,aJ,aSeed;
-    uniform vec2 uRes;uniform float uScroll,uTime,uThick,uBlur;
+    uniform vec2 uRes;uniform float uScroll,uTime,uThick,uBlur,uX;
     varying float vU,vJ,vSide,vF,vS,vSeed;
     void main(){
       float s=aJ-.5,ph=aS*.0017+uTime*.11;/* 01.12.2026: slower, calmer ripple */
       float o=aW*(s*cos(ph)+.16*sin(ph*1.3+aJ*6.2831+aSeed*3.))+sin(aS*.011+aJ*9.+uTime*.32)*(2.+(1.-aF)*4.);
       float th=uThick*(1.+(1.-aF)*uBlur);
-      vec2 p=aP+aN*(o+aSide*th*.5);p.y-=uScroll;
+      vec2 p=aP+aN*(o+aSide*th*.5);p.y-=uScroll;p.x+=uX;
       vU=aU;vJ=aJ;vSide=aSide;vF=aF;vS=aS;vSeed=aSeed;
       gl_Position=vec4(p.x/uRes.x*2.-1.,1.-p.y/uRes.y*2.,0.,1.);
     }`;
   // the stream passes behind the sliders and the footer: it fades out inside their boxes (uM, screen px, soft edges)
-  const MASK=`uniform vec4 uM[12];uniform float uPR,uDim;uniform vec2 uRes;
+  const MASK=`uniform vec4 uM[12];uniform vec2 uK;uniform float uPR,uDim;uniform vec2 uRes;
     float hide(){vec2 f=vec2(gl_FragCoord.x/uPR,uRes.y-gl_FragCoord.y/uPR);float h=0.;
       for(int i=0;i<12;i++){vec4 r=uM[i];h=max(h,smoothstep(r.x-30.,r.x+4.,f.x)*smoothstep(r.z+30.,r.z-4.,f.x)*smoothstep(r.y-30.,r.y+4.,f.y)*smoothstep(r.w+30.,r.w-4.,f.y));}
-      return (1.-h*.82)*uDim;}`;/* 07.12.2026: behind content it carries on faintly (18%), so it reads as one stream passing behind */
+      /* 17.12.2026: fully hidden in the band uK (from where the Earth fades to the About title) */
+      return (1.-h*.82)*uDim*(1.-smoothstep(uK.x-40.,uK.x+20.,f.y)*smoothstep(uK.y+60.,uK.y,f.y));}`;/* 07.12.2026: behind content it carries on faintly (18%), so it reads as one stream passing behind */
   const frag=MASK+`
     uniform vec3 uColor,uHot,uAlt;uniform float uFlow,uAlpha,uLight,uBlur,uGlint;
     varying float vU,vJ,vSide,vF,vS,vSeed;
@@ -1922,7 +2044,7 @@ function startStream(cv){
     void main(){float d=length(gl_PointCoord-.5);float a=smoothstep(.5,.05,d)*vA*uAlpha*hide();
       gl_FragColor=uLight>.5?vec4(uHot,a):vec4(uHot*a,a);}`;
   const U=(o)=>Object.assign({uRes:{value:new THREE.Vector2()},uScroll:{value:0},uTime:{value:0},uFlow:{value:0},uThick:{value:1.6},
-    uBlur:{value:4},uGlint:{value:1},uAlpha:{value:1},uLight:{value:0},uPR:{value:1},uDim:{value:1},uM:{value:Array.from({length:12},()=>new THREE.Vector4(-9e3,-9e3,-9e3,-9e3))},
+    uBlur:{value:4},uGlint:{value:1},uAlpha:{value:1},uLight:{value:0},uPR:{value:1},uDim:{value:1},uK:{value:new THREE.Vector2(-9e3,-9e3)},uX:{value:0},uM:{value:Array.from({length:12},()=>new THREE.Vector4(-9e3,-9e3,-9e3,-9e3))},
     uColor:{value:new THREE.Color('#E5D3B3')},uHot:{value:new THREE.Color('#FFF8EC')},uAlt:{value:new THREE.Color('#F2E6D0')}},o);
   const mat=(u,v,f)=>new THREE.ShaderMaterial({uniforms:u,vertexShader:v,fragmentShader:f,transparent:true,depthTest:false,depthWrite:false,blending:THREE.AdditiveBlending});
   /* 01.12.2026 (Osama: the stream looked too faint): thicker strands and a wider, brighter glow */
@@ -1943,7 +2065,7 @@ function startStream(cv){
   let apex=[0,0],key='',boxes=[];
   // page-space boxes of the skills, the sliders and the footer (re-read on every rebuild)
   /* 07.12.2026 (Osama: "move through all [sections] but go behind them so it doesn't hide them"): every heading, text block and card is a box */
-  const BOXSEL='.hero h1,.hero .cta,.hero .creds,.hero .glass,#about h2,#about p,#skills,#experience,#work .sec-head,#work .filters,#work article.card,.vg-word,.vg-stage,#credentials .sec-head,.bookcase-wrap,.contact h2,.contact p,.contact .btn,.cert-marquee,.work-loop,footer';
+  const BOXSEL='.hero h1,.hero .cta,.hero .creds,.hero .glass,#about h2,#skills,#experience,#work .sec-head,#work .filters,#work article.card,.vg-word,.vg-stage,#credentials .sec-head,.bookcase-wrap,.contact h2,.contact p,.contact .btn,.cert-marquee,.work-loop,footer';
   const readBoxes=()=>{boxes=[...document.querySelectorAll(BOXSEL)].map(e=>{const r=e.getBoundingClientRect();return [r.left,r.top+scrollY,r.right,r.bottom+scrollY]}).filter(b=>b[2]>b[0]&&b[3]>b[1])};
   function build(){
     const W=innerWidth,H=innerHeight,m=W<760,max=Math.max(0,document.documentElement.scrollHeight-H),Hs=FIXED?H:max*K+H,k=W+'x'+H+'x'+Math.round(Hs);
@@ -1980,8 +2102,8 @@ function startStream(cv){
       o.material.blending=L?THREE.NormalBlending:THREE.AdditiveBlending;o.material.needsUpdate=true}
     glow.material.uniforms.uAlpha.value=L?.07:.09;lines.material.uniforms.uAlpha.value=L?.5:1;sparks.material.uniforms.uAlpha.value=L?.5:.9;bloom.material.uniforms.uAlpha.value=L?.16:.55;
   }
-  const heroEl=document.querySelector('.hero');let W=0,H=0,sp=scrollY*K,vel=0,flow=0,time=0,last=0,lastY=scrollY,skip=false;
-  function size(){W=innerWidth;H=innerHeight;const pr=Math.min(devicePixelRatio||1,1);/* 25.11.2026: soft glowing lines, so 1x is enough; full-screen at 1.5x was the heaviest layer. 27.11.2026 (Osama: "remove the lagging"): 0.75x, the soft lines look the same and the GPU does ~45% less */R.setPixelRatio(pr);R.setSize(W,H,false);for(const o of all)o.material.uniforms.uPR.value=pr;build()}
+  const heroEl=document.querySelector('.hero'),aboutH=document.querySelector('#about h2'),skillsEl=document.getElementById('skills');let W=0,H=0,sp=scrollY*K,vel=0,flow=0,time=0,last=0,lastY=scrollY,skip=false;
+  function size(){W=innerWidth;H=innerHeight;const pr=Math.min(devicePixelRatio||1,innerWidth<760?.6:1);/* 17.12.2026 (Osama: lags on mobile): 0.6x on phones *//* 25.11.2026: soft glowing lines, so 1x is enough; full-screen at 1.5x was the heaviest layer. 27.11.2026 (Osama: "remove the lagging"): 0.75x, the soft lines look the same and the GPU does ~45% less */R.setPixelRatio(pr);R.setSize(W,H,false);for(const o of all)o.material.uniforms.uPR.value=pr;build()}
   let covered=false;
   function frame(now){
     const dt=Math.min(.05,(now-(last||now))/1000);last=now;
@@ -1990,12 +2112,16 @@ function startStream(cv){
       const dy=Math.abs(scrollY-lastY),scrolled=dy>0;lastY=scrollY;vel+=(Math.min(1,dy/30)-vel)*Math.min(1,dt*6);
       if(!reduce){time+=dt;flow+=dt*(FIXED||LOCK?1:1+vel*4)}
       /* 07.12.2026 (Osama: "yes, dim it"): full strength in the hero, dimmed to a third behind the text further down */
-      const hh=heroEl?heroEl.offsetHeight:H,dz=Math.max(0,Math.min(1,(scrollY-hh*.3)/(hh*.5))),dim=FIXED?1-.68*dz*dz*(3-2*dz):1;
+      const hh=heroEl?heroEl.offsetHeight:H,dz=Math.max(0,Math.min(1,(scrollY-hh*.3)/(hh*.5))),dim=FIXED?1-.25*dz*dz*(3-2*dz):1/* 17.12.2026 (Osama: "the streamline almost disappeared"): below the hero it keeps 75% (was a third) */;
       for(const o of all){const u=o.material.uniforms;u.uRes.value.set(W,H);u.uScroll.value=sp;u.uTime.value=time;u.uFlow.value=flow;u.uDim.value=dim}
+      // 17.12.2026 (Osama: the stream stays under the globe and comes back below "Profile and core skills"): hide it from the Earth's fade to that title
+      // 17.12.2026 (Osama: "move the stream to the right of the skills, it fades them"): while the skills are on screen the stream slides to the right edge
+      if(skillsEl){const q=skillsEl.getBoundingClientRect(),e=t=>t<0?0:t>1?1:t*t*(3-2*t),k=e((H-q.top)/(H*.45))*e(q.bottom/(H*.45)),x=k*W*(W<760?.42:.3);for(const o of all)o.material.uniforms.uX.value=x}
+      if(heroEl&&aboutH){const hb=heroEl.getBoundingClientRect().bottom,ab=aboutH.getBoundingClientRect().bottom;for(const o of all)o.material.uniforms.uK.value.set(hb-heroEl.offsetHeight*.12,ab)}
       const vis=boxes.filter(b=>b[3]-scrollY>-60&&b[1]-scrollY<H+60).slice(0,12);
       for(const o of all){const M=o.material.uniforms.uM.value;for(let i=0;i<12;i++){const b=vis[i];if(b)M[i].set(b[0],b[1]-scrollY,b[2],b[3]-scrollY);else M[i].set(-9e3,-9e3,-9e3,-9e3)}}
       // while the page is not scrolling the stream only drifts slowly: draw every other frame (30 fps) to halve the GPU work
-      const calm=!reduce&&vel<.03&&Math.abs(target-sp)<.5&&!scrolled;skip=calm&&!skip;
+      const calm=!reduce&&vel<.03&&Math.abs(target-sp)<.5&&!scrolled;skip=(calm||innerWidth<760)&&!skip;/* 17.12.2026: phones always draw at 30 fps */
       // 17.12.2026 (lag): while one box (the pinned Experience runway) covers the whole screen the stream is fully hidden behind it,
       // so draw one last (empty) frame and then stop drawing until it shows again
       const cov=vis.some(b=>b[1]-scrollY<=0&&b[3]-scrollY>=H&&b[0]<=0&&b[2]>=W);if(cov&&covered)skip=true;covered=cov;
@@ -2021,7 +2147,12 @@ if(window.WebGLRenderingContext){const cv=document.createElement('canvas');cv.cl
 (function(){var v=document.querySelector('.hero-film video');if(!v)return;var loaded=false,vis=true;
   var film=v.parentNode,hero=document.querySelector('.hero');
   function fit(){if(hero){film.style.top=hero.offsetTop+'px';film.style.height=hero.offsetHeight+'px'}}
-  fit();if('ResizeObserver' in window&&hero)new ResizeObserver(fit).observe(hero);addEventListener('resize',fit);
+  // 17.12.2026: the Earth in the clip (1600x904) is a disc centred at 800,1193 with radius 691; mask the video to it so the stream behind shows only in space
+  function earth(){var bw=v.offsetWidth,bh=v.offsetHeight;if(!bw||!bh)return;var cs=getComputedStyle(v),kx,ky,ox=0,oy=0;
+    if(cs.objectFit==='fill'){kx=bw/1600;ky=bh/904}else{kx=ky=Math.max(bw/1600,bh/904);var op=cs.objectPosition.split(' ').map(function(x){return parseFloat(x)/100});ox=(bw-1600*kx)*op[0];oy=(bh-904*ky)*op[1]}
+    var m='radial-gradient(ellipse '+(691*kx).toFixed(1)+'px '+(691*ky).toFixed(1)+'px at '+(ox+800*kx).toFixed(1)+'px '+(oy+1193*ky).toFixed(1)+'px,#000 97%,transparent 100%)';
+    v.style.webkitMaskImage=m;v.style.maskImage=m}
+  fit();earth();if('ResizeObserver' in window&&hero)new ResizeObserver(function(){fit();earth()}).observe(hero);addEventListener('resize',function(){fit();earth()});
   var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   function dark(){return document.documentElement.dataset.theme!=='light'}
   function sync(){if(!dark()){v.pause();return}
