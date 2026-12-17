@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kingdom Centre at sunset · Riyadh</title>
+<!-- Photograph by Hala AlGhanim on Unsplash. https://unsplash.com/photos/kingdom-centre-skyscraper-in-riyadh-f5ZB0LHwi0s
+     https://unsplash.com/license | One cycle = 16 seconds.
+     Use as an isolated HTML background in a borderless full-size iframe.
+     Append ?hero for a navy text-safe gradient on the left.
+     17.12.2026 (portfolio): smooth 60 fps (the 30 fps frame skip looked jerky) at a light canvas resolution (0.75x, max 1000 px; it is a soft background). ?paused starts it paused; the page sends 'play' / 'pause' messages so only the visible scene draws. -->
+<style>
+  html,body,canvas{width:100%;height:100%;margin:0;overflow:hidden;background:#070f1c}
+  canvas{display:block}
+</style>
+<canvas role="img" aria-label="Kingdom Centre at sunset, Riyadh, Saudi Arabia"></canvas>
+<script>
+(()=>{
+const canvas=document.querySelector('canvas'), g=canvas.getContext('2d',{alpha:false});
+const photo=new Image(), tau=2*Math.PI, {sin,cos,pow}=Math;
+const hero=new URLSearchParams(location.search).has('hero');
+let paused=new URLSearchParams(location.search).has('paused');
+const mod=n=>n-Math.floor(n), bell=n=>Math.exp(-n*n);
+function glow(x,y,r,rgb,a,k=1){
+  if(a<.002)return;
+  g.save();g.translate(x,y);g.scale(1,k);
+  const grad=g.createRadialGradient(0,0,0,0,0,r);
+  for(const [p,v] of [[0,1],[.18,.55],[.5,.18],[1,0]]) grad.addColorStop(p,'rgba('+rgb+','+v*a+')');
+  g.fillStyle=grad;g.fillRect(-r,-r,2*r,2*r);g.restore();
+}
+function spot(x,y,r,color){
+  g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,tau);g.fill();
+}
+function wash(a,b,c,d,stops){
+  let grad=g.createLinearGradient(a,b,c,d);
+  for(const [x,color] of stops)grad.addColorStop(x,color);
+  g.fillStyle=grad;g.fillRect(0,0,1000,667);
+}
+function camera(t,r){
+  const wide=Math.min(1,Math.max(0,(r-.68)/.94));
+  const span=Math.min(744+39*cos(t),r*(553+25*cos(t)));
+  const cx=505-wide*(96+18*sin(t))+px*7;
+  return [Math.max(cx,span/2+2),Math.min(313+19*cos(t-.46)+py*5,100+span/r/2),span];
+}
+const tower=new Path2D('M413 667L417 191L575 151L576 160L593 161L602 667Z');
+const glass=new Path2D('M419 191 Q501 174 565 153 Q536 324 502 412 Q446 519 419 191 Z M450 222 Q510 194 556 195 Q532 319 501 415 Q487 427 450 222Z');
+function swift(x,y,size,beat,bank){
+  g.save();g.translate(x,y);g.scale(size,size);g.rotate(bank);
+  const d=sin(beat)*.42*(.55+.45*cos(beat/6))-.2;
+  g.beginPath();g.moveTo(-1,d);
+  g.quadraticCurveTo(-.36,d*.16-.24,0,-.06);
+  g.quadraticCurveTo(.37,d*.16-.24,1,d);
+  g.quadraticCurveTo(.28,d*.52-.06,0,.16);
+  g.quadraticCurveTo(-.28,d*.52-.06,-1,d);
+  g.fillStyle='#211626df';g.fill();g.restore();
+}
+function animate(u,t){
+  wash(0,14,0,611,[[0,'#29103962'],[.54,'#ed6c4022'],[1,'#28162922']]);
+  const sun=.6+.38*sin(t-.8);
+  g.globalCompositeOperation='screen';
+  glow(157+105*sin(t),395+14*cos(t),390,'255,143,57',sun*.74,.73);
+  glow(271+143*cos(t),319,240,'255,221,138',sun*.37,.18);
+  g.save();g.clip(tower);
+  glow(405+17*sin(t),405-145*sin(t),130,'255,158,74',.69,2.1);
+  g.restore();
+  g.save();g.clip(glass,'evenodd');
+  glow(469,326+98*sin(t),58,'65,203,255',.55,2.15);g.restore();
+  const a=bell((u-.31)*10);
+  glow(418,191,61,'255,172,98',a*.81);
+  glow(418,191,105,'255,224,174',a,.026);
+  glow(418,191,4,'255,255,230',a);
+  g.globalCompositeOperation='source-over';
+  for(let i=0;i<9;i++){
+    const far=i>5,v=mod(u+(far?.52:.27)-i*.015-.009*sin(i*72));
+    const x=-55+1120*v,y=(far?164:306)-78*sin(v*4.1-.97)+17*sin(v*9+i*.41)+22*sin(i*84);
+    swift(x,y,(far?2.1:4.1)*(1+.26*sin(i*77+v*5)),t*(30+6*(i%3))+i*6.7,.34*cos(t*3+i)-.25);
+  }
+}
+
+let px=0,py=0,tx=0,ty=0;
+function render(u){
+  const w=canvas.width,h=canvas.height,ratio=w/h,t=u*tau;
+  const [cx,cy,span]=camera(t,ratio),s=w/span;
+  g.setTransform(s,0,0,s,w/2-s*cx,h/2-s*cy);
+  g.drawImage(photo,0,0,1000,2000/3);
+  g.save();animate(u,t);g.restore();
+  g.setTransform(w/1000,0,0,h/667,0,0);
+  wash(0,0,0,667,[[0,'#02081938'],[.27,'#02081900'],[.64,'#02081900'],[1,'#02081959']]);
+  if(hero) ratio>1 ? wash(0,0,880,0,[[0,'#030b1dfc'],[.31,'#030b1ddb'],[.75,'#030b1d47'],[1,'#030b1d08']])
+      : wash(0,90,0,650,[[0,'#030b1d10'],[.65,'#030b1dbf'],[1,'#030b1df2']]);
+}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+let time=0,last=0,frame=0,ready=false;
+function tick(now){
+  time+=last?Math.min(90,now-last):0;last=now;
+  px+=(tx-px)*.085;py+=(ty-py)*.085;
+  render(mod(time/16000));frame=requestAnimationFrame(tick);
+}
+function start(){
+  cancelAnimationFrame(frame);last=0;
+  if(!ready||document.hidden||!innerWidth||!innerHeight)return;
+  const d=Math.min(.75,1000/Math.max(innerWidth,innerHeight));
+  canvas.width=Math.round(innerWidth*d);canvas.height=Math.round(innerHeight*d);
+  if(reduce.matches||paused){px=py=0;render(mod(time/16000)||.25)}else frame=requestAnimationFrame(tick);
+}
+addEventListener('pointermove',e=>{
+  if(e.pointerType==='mouse'){tx=e.clientX/innerWidth*2-1;ty=e.clientY/innerHeight*2-1}
+});
+document.addEventListener('pointerleave',()=>tx=ty=0);
+addEventListener('resize',start);document.addEventListener('visibilitychange',start);
+reduce.addEventListener('change',start);
+addEventListener('message',e=>{if(e.source===parent&&(e.data==='play'||e.data==='pause')&&paused!==(e.data==='pause')){paused=e.data==='pause';start()}});
+photo.onload=()=>{ready=true;start()};
+photo.src='https://images.unsplash.com/photo-1506795213373-430e921fe2ed?w=2160&q=89&fm=webp';
+})();
+</script>
+</html>

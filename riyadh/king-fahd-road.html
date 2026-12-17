@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>King Fahd Road at night · Riyadh</title>
+<!-- Photograph by Damir Babacic on Unsplash. https://unsplash.com/photos/aerial-view-of-city-buildings-during-night-time-Y_94YYh3ars
+     https://unsplash.com/license | One cycle = 16 seconds.
+     Use as an isolated HTML background in a borderless full-size iframe.
+     Append ?hero for a navy text-safe gradient on the left.
+     17.12.2026 (portfolio): smooth 60 fps (the 30 fps frame skip looked jerky) at a light canvas resolution (0.75x, max 1000 px; it is a soft background). ?paused starts it paused; the page sends 'play' / 'pause' messages so only the visible scene draws. -->
+<style>
+  html,body,canvas{width:100%;height:100%;margin:0;overflow:hidden;background:#070f1c}
+  canvas{display:block}
+</style>
+<canvas role="img" aria-label="King Fahd Road at night, Riyadh, Saudi Arabia"></canvas>
+<script>
+(()=>{
+const canvas=document.querySelector('canvas'), g=canvas.getContext('2d',{alpha:false});
+const photo=new Image(), tau=2*Math.PI, {sin,cos,pow}=Math;
+const hero=new URLSearchParams(location.search).has('hero');
+let paused=new URLSearchParams(location.search).has('paused');
+const mod=n=>n-Math.floor(n), bell=n=>Math.exp(-n*n);
+function glow(x,y,r,rgb,a,k=1){
+  if(a<.002)return;
+  g.save();g.translate(x,y);g.scale(1,k);
+  const grad=g.createRadialGradient(0,0,0,0,0,r);
+  for(const [p,v] of [[0,1],[.18,.55],[.5,.18],[1,0]]) grad.addColorStop(p,'rgba('+rgb+','+v*a+')');
+  g.fillStyle=grad;g.fillRect(-r,-r,2*r,2*r);g.restore();
+}
+function spot(x,y,r,color){
+  g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,tau);g.fill();
+}
+function wash(a,b,c,d,stops){
+  let grad=g.createLinearGradient(a,b,c,d);
+  for(const [x,color] of stops)grad.addColorStop(x,color);
+  g.fillStyle=grad;g.fillRect(0,0,1000,667);
+}
+function camera(t,r){
+  const span=Math.min(921+36*cos(t),r*(583+20*cos(t)));
+  const cx=462+Math.min(1,r/1.55)*38+13*sin(t)+px*6;
+  return [Math.min(999-span/2,Math.max(span/2+1,cx)),Math.min(344+9*sin(t)+py*4,94+span/r/2),span];
+}
+// Each row is the projected y position, middle divider and lane width.
+const road=[[282,468,.6],[295,458,1.3],[312,444,1.95],[343,433,2.85],[370,423,3.7],[399,415,4.4],[414,411,5.1],[448,396,6.3],[486,382,7.4],[535,367,8.9],[575,357,10.2],[622,342,11.7],[690,319,14.4]];
+function point(v,lane){
+  const y=282+408*(.24*v+.76*v*v);
+  let i=1;while(i<road.length-1&&y>road[i][0])i++;
+  const [ay,ax,aw]=road[i-1],[by,bx,bw]=road[i],d=(y-ay)/(by-ay);
+  const w=aw+(bw-aw)*d;
+  return [ax+(bx-ax)*d+lane*w,y,w];
+}
+const occlusion=new Path2D('M0 0H1000V667H0Z M280 526L417 532L417 547L280 540Z M376 383H430V388H376Z M404 311H456V315H404Z');
+function animate(u,t){
+  wash(0,0,0,666,[[0,'#0213373b'],[.51,'#00183715'],[1,'#02051b40']]);
+  g.globalCompositeOperation='lighter';
+  g.save();g.clip(occlusion,'evenodd');g.lineCap='round';
+  for(let i=0;i<66;i++){
+    const near=i%2===0, dir=near?1:-1, lane=dir*(-.55-Math.floor(i/2)%3);
+    const v=mod(i*.618+sin(i*45)*.034+dir*u*(i%5===0?3:2));
+    const [x,y,w]=point(v,lane),[x0,y0]=point(v-dir*.047,lane);
+    const rgb=near?'147,209,255':'255,46,8';
+    const a=(.76+.18*sin(i*75))*Math.min(1,8*v,18*(1-v));
+    g.globalAlpha=a;
+    glow(x,y,w*.71,rgb,.68,1.4);
+    let trail=g.createLinearGradient(x0,y0,x,y);
+    trail.addColorStop(0,'rgba('+rgb+',0)');trail.addColorStop(1,'rgba('+rgb+',.77)');
+    for(const side of [-.15,.15]){
+      g.strokeStyle=trail;g.lineWidth=w*.108;
+      g.beginPath();g.moveTo(x0+side*w,y0);g.lineTo(x+side*w,y);g.stroke();
+      spot(x+side*w,y,w*.112,near?'#fcfcde':'#ff4c14');
+    }
+  }
+  g.restore();
+  for(const [x,y] of [[346,197],[620,170],[649,181],[421,218],[239,187],[975,201]]){
+    const a=pow(Math.max(0,cos(t*10+x)),12);
+    glow(x,y,5,'255,20,9',a*.9);spot(x,y,.64,'rgba(255,82,40,'+a+')');
+  }
+  for(let i=0;i<95;i++){
+    const x=mod(i*.618)*1000,y=211+mod(i*.7513)*55;
+    if((x>305&&x<395)||(x>471&&x<533)||(x>595&&x<750)||(x>208&&x<270))continue;
+    const a=pow(cos(i+t*(i%3+1)),6);
+    glow(x,y,2.35,'255,207,149',a*.55);
+  }
+  const x=676-354*u,y=103-58*u,a=sin(t*.5)**2;
+  glow(x,y,3,'255,186,117',a*.65);
+  spot(x,y,.66,'rgba(254,230,189,'+a+')');
+  glow(x+2,y,4,'255,44,30',a*pow(cos(t*8),36));
+}
+
+let px=0,py=0,tx=0,ty=0;
+function render(u){
+  const w=canvas.width,h=canvas.height,ratio=w/h,t=u*tau;
+  const [cx,cy,span]=camera(t,ratio),s=w/span;
+  g.setTransform(s,0,0,s,w/2-s*cx,h/2-s*cy);
+  g.drawImage(photo,0,0,1000,2000/3);
+  g.save();animate(u,t);g.restore();
+  g.setTransform(w/1000,0,0,h/667,0,0);
+  wash(0,0,0,667,[[0,'#02081938'],[.27,'#02081900'],[.64,'#02081900'],[1,'#02081959']]);
+  if(hero) ratio>1 ? wash(0,0,880,0,[[0,'#030b1dfc'],[.31,'#030b1ddb'],[.75,'#030b1d47'],[1,'#030b1d08']])
+      : wash(0,90,0,650,[[0,'#030b1d10'],[.65,'#030b1dbf'],[1,'#030b1df2']]);
+}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+let time=0,last=0,frame=0,ready=false;
+function tick(now){
+  time+=last?Math.min(90,now-last):0;last=now;
+  px+=(tx-px)*.085;py+=(ty-py)*.085;
+  render(mod(time/16000));frame=requestAnimationFrame(tick);
+}
+function start(){
+  cancelAnimationFrame(frame);last=0;
+  if(!ready||document.hidden||!innerWidth||!innerHeight)return;
+  const d=Math.min(.75,1000/Math.max(innerWidth,innerHeight));
+  canvas.width=Math.round(innerWidth*d);canvas.height=Math.round(innerHeight*d);
+  if(reduce.matches||paused){px=py=0;render(mod(time/16000)||.25)}else frame=requestAnimationFrame(tick);
+}
+addEventListener('pointermove',e=>{
+  if(e.pointerType==='mouse'){tx=e.clientX/innerWidth*2-1;ty=e.clientY/innerHeight*2-1}
+});
+document.addEventListener('pointerleave',()=>tx=ty=0);
+addEventListener('resize',start);document.addEventListener('visibilitychange',start);
+reduce.addEventListener('change',start);
+addEventListener('message',e=>{if(e.source===parent&&(e.data==='play'||e.data==='pause')&&paused!==(e.data==='pause')){paused=e.data==='pause';start()}});
+photo.onload=()=>{ready=true;start()};
+photo.src='https://images.unsplash.com/photo-1612899328854-eede6a7a29ca?w=2160&q=89&fm=webp';
+})();
+</script>
+</html>
