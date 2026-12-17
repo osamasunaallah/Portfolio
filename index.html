@@ -1128,27 +1128,92 @@ a,button,summary,label,select,[role="button"]{touch-action:manipulation;-webkit-
 @media (max-width:760px){
   .work.work-track>.card .card-media.device .dev3d{top:4%;bottom:4%;left:0;right:0}
 }
+/* 18.12.2026 (Osama: "the CV opens from a letter effect"; then "the letter fully comes out, write Resume on it, fade in, go to the CV; coming back,
+   fade out, the paper goes back inside and the envelope closes"): My CV opens the PDF after this envelope animation (all widths) */
+.cvx{position:fixed;inset:0;z-index:300;display:grid;place-items:center;perspective:900px;background:rgba(6,6,8,.86)}
+.cvx .env{position:relative;width:min(300px,72vw);aspect-ratio:3/2;margin-top:24vh}
+.cvx .back,.cvx .front,.cvx .flap{position:absolute;inset:0;border-radius:8px}
+.cvx .back{background:#241e17;box-shadow:0 30px 60px -20px rgba(0,0,0,.8)}
+.cvx .paper{position:absolute;left:7%;right:7%;top:7%;height:88%;z-index:1;background:#F4EDE0;border-radius:4px;box-shadow:0 14px 34px -12px rgba(0,0,0,.55);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
+.cvx .paper b{font:600 clamp(30px,9vw,40px)/1 "EB Garamond",serif;letter-spacing:.01em;color:#1F1710}
+.cvx .paper small{font:500 clamp(11px,3vw,13px)/1 "EB Garamond",serif;letter-spacing:.18em;text-transform:uppercase;color:#7a6a55}
+.cvx .paper small::before{content:"";display:block;width:36px;height:1px;margin:2px auto 9px;background:#c9b896}
+.cvx .front{z-index:3;background:linear-gradient(165deg,#3b3227,#221c15);clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%)}/* 18.12.2026: side and bottom flaps in one piece; only the top flap's opening shows the letter */
+.cvx .flap{z-index:4;background:linear-gradient(180deg,#3f362a,#2c251d);clip-path:polygon(0 0,100% 0,50% 58%);transform-origin:50% 0}
+.cvx .seal{position:absolute;left:50%;top:54%;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;z-index:5;background:radial-gradient(circle at 35% 32%,#e0574c,#9b2420 60%,#6e1512);box-shadow:0 3px 8px rgba(0,0,0,.45)}
+/* opening: 0.3 s dim, envelope rises in, seal breaks, flap opens, the letter rises all the way out, comes forward, then the screen fades to paper */
+.cvx.open{animation:cvDim .3s ease both}
+.cvx.open .env{animation:cvEnvIn .45s cubic-bezier(.2,.8,.2,1) both}
+.cvx.open .seal{animation:cvSealOut .25s ease .15s both}
+.cvx.open .flap{animation:cvFlapOpen .45s ease .35s both}
+.cvx.open .paper{animation:cvPaperOut 1.25s cubic-bezier(.45,0,.25,1) .8s both}
+.cvx.open.go{animation:cvToPaper .3s ease-out both}/* 18.12.2026 (Osama: "fade in faster, finished before the CV shows") */
+.cvx.open.go .paper{animation:cvPaperGo .3s ease-out both}
+/* coming back: the paper colour fades out, the letter rises, slides back inside, the flap closes, the seal returns, then everything fades */
+.cvx.close{animation:cvBack 3s ease both}
+.cvx.close .paper{animation:cvPaperIn 1.3s cubic-bezier(.45,0,.25,1) .5s both}
+.cvx.close .flap{animation:cvFlapClose .45s ease 1.85s both}
+.cvx.close .seal{animation:cvSealIn .3s ease 2.3s both}
+/* 18.12.2026 (Osama: "the CV within the website, like an image, with working links, so the transition works better"): an in-page viewer
+   (the PDF's page as an image, its 20 links as invisible hotspots); the envelope fades to white, the viewer fades in, closing reverses it */
+.cvv{position:fixed;inset:0;z-index:310;background:#fff;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;opacity:0;transition:opacity .25s ease}
+.cvv.on{opacity:1}
+.cvv-bar{position:sticky;top:0;z-index:2;display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;background:linear-gradient(#fff 70%,rgba(255,255,255,0))}
+.cvv-bar a,.cvv-bar button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #d9d4cb;background:#fff;color:#1F1710;font:500 15px "EB Garamond",serif;text-decoration:none;cursor:pointer}
+.cvv-bar button{width:44px;padding:0;font-size:24px;line-height:1}
+.cvv-page{position:relative;width:min(calc(100% - 24px),860px);margin:4px auto 40px;box-shadow:0 2px 24px rgba(0,0,0,.12)}
+.cvv-page img{display:block;width:100%;height:auto}
+.cvv-page a{position:absolute;border-radius:3px}
+.cvv.zoom .cvv-page{width:max(1000px,calc(100% - 24px))}/* phones: the zoom button doubles the page so the text is readable; it scrolls sideways */
+.cvv-page a:hover,.cvv-page a:focus-visible{background:rgba(40,90,160,.12);outline:none}
+@keyframes cvDim{from{background:rgba(6,6,8,0)}}
+@keyframes cvEnvIn{from{transform:translateY(30px) scale(.9);opacity:0}}
+@keyframes cvSealOut{to{transform:scale(.4);opacity:0}}
+@keyframes cvSealIn{from{transform:scale(.4);opacity:0}}
+@keyframes cvFlapOpen{0%{transform:none;z-index:4}49%{z-index:4}50%{z-index:0}100%{transform:rotateX(180deg);z-index:0}}
+@keyframes cvFlapClose{0%{transform:rotateX(180deg);z-index:0}49%{z-index:0}50%{z-index:4}100%{transform:none;z-index:4}}
+@keyframes cvPaperOut{0%{transform:none;z-index:1}52%{transform:translateY(-118%);z-index:1}53%{transform:translateY(-118%);z-index:6}100%{transform:translateY(-62%) scale(1.3);z-index:6}}
+@keyframes cvPaperIn{0%{transform:translateY(-62%) scale(1.3);z-index:6}47%{transform:translateY(-118%);z-index:6}48%{transform:translateY(-118%);z-index:1}100%{transform:none;z-index:1}}
+@keyframes cvToPaper{from{background:rgba(6,6,8,.86)}to{background:#fff}}/* 18.12.2026 (Osama): fades to a white page, the letter fades out with it */
+@keyframes cvPaperGo{from{transform:translateY(-62%) scale(1.3);z-index:6}to{transform:translateY(-62%) scale(1.8);z-index:6;opacity:0}}
+@keyframes cvBack{0%{background:#fff}22%{background:rgba(6,6,8,.86);opacity:1}85%{background:rgba(6,6,8,.86);opacity:1}100%{background:rgba(6,6,8,.86);opacity:0}}
 /* 17.12.2026 (Osama: "the experience section is too small, make the texts the same size as 'I'm an Industrial Engineer', then fit the scenes to that text"; "the contact section looks too bad"): phones only */
 @media (max-width:760px){
   .stream-gl{bottom:auto;height:100lvh}
+  /* 18.12.2026 (Osama: "a bit short, give it more space, fit the scenes to the right of the text, some space between text"): text on the left 60%, the scene beside it on the right */
+  .xp-pin{padding:44px 0 56px}
+  .xp-pin .sec-head{margin-bottom:14px}
+  /* 18.12.2026 (Osama: "dates in one line, logos on the left beside the company names and above the dates, more of the scenes, ok if some touch the text"):
+     left column = logo, year, dates; right column = company, title, place; the scene covers the right 58% behind the text */
   .xp-pin .xp-list{max-width:none}
-  .xp-pin .xp-row{grid-template-columns:74px 12px minmax(0,1fr);column-gap:10px}
-  .xp-pin .xp-when,.xp-pin .xp-role{padding:18px 0}
+  .xp-pin .xp-row{grid-template-columns:100px 12px minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:10px}
+  .xp-pin .xp-role{display:contents}
+  .xp-pin .xp-role>div{grid-column:3;grid-row:1/3;padding:40px 0}
+  .xp-pin .xp-row+.xp-row .xp-role>div{border-top:1px solid;border-image:linear-gradient(90deg,var(--line) 0,var(--line) 30%,transparent 62%) 1}
+  .xp-pin .xp-logo{grid-column:1;grid-row:1;justify-self:end;margin-top:40px}
+  .xp-pin .xp-rail{grid-row:1/3}
+  .xp-pin .xp-when{grid-column:1;grid-row:2;display:block;position:static;text-align:right;padding:8px 0 40px}
+  .xp-pin .xp-when small{position:static;display:block;margin-top:3px;white-space:nowrap;width:auto}
   .xp-pin .xp-big{font-size:17px;line-height:17px}
-  .xp-pin .xp-when small{top:calc(50% + 12px);font-size:12px;line-height:1.25;letter-spacing:0;white-space:normal;width:100%;text-align:right}
-  .xp-pin .xp-role{gap:10px}
-  .xp-pin .xp-logo{width:34px;border-radius:9px}
+  .xp-pin .xp-when small{font-size:11px;line-height:1.25;letter-spacing:0}
+  .xp-pin .xp-logo{width:30px;border-radius:8px}
   .xp-pin .xp-co,.xp-pin .xp-big{font-size-adjust:.5}/* the same optical size as the About paragraph */
   .xp-pin .xp-co{font-size:17px;line-height:1.2}
-  .xp-pin .xp-title{margin-top:3px;font-size:17px;line-height:1.25}
-  .xp-pin .xp-role small{margin-top:3px;font-size:14px}
+  .xp-pin .xp-title{margin-top:6px;font-size:17px;line-height:1.3}
+  .xp-pin .xp-role small{margin-top:6px;font-size:14px;line-height:1.3}
   .xp-pin .xp-dot{width:11px;height:11px;margin:-5.5px 0 0 -5.5px}
-  .xp-bg{left:30%!important;top:0;bottom:0}
-  main>.contact{padding:46px 0 26px}
+  .xp-bg{left:42%!important;right:0;top:96px;bottom:24px;overflow:hidden;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 38%),linear-gradient(180deg,transparent 0,#000 10%,#000 90%,transparent 100%)!important;
+    mask-image:linear-gradient(90deg,transparent 0,#000 38%),linear-gradient(180deg,transparent 0,#000 10%,#000 90%,transparent 100%)!important}
+  /* 18.12.2026 (Osama: "remove the footer and give enough space and alignment to the contact section") */
+  main>.contact{padding:72px 0 calc(80px + env(safe-area-inset-bottom,0px))}
+  footer{display:none}
+  .contact{overflow-clip-margin:0px}/* the page ends with the contact block */
   main section.contact>.wrap>h2{font-size:40px!important;margin-bottom:24px!important}
-  .contact .cta{flex-direction:column;align-items:center;gap:12px}
+  .contact .wrap{display:flex;flex-direction:column;align-items:center}
+  .contact .cta{flex-direction:column;align-items:center;gap:12px;width:100%}
   .contact .cta .btn{width:min(100%,290px);justify-content:center;min-height:50px;font-size:16px!important}
-  footer{padding:10px 0 calc(20px + env(safe-area-inset-bottom,0px))}
 }
 </style>
 </head>
@@ -1274,7 +1339,7 @@ whenFont(function(){fit();requestAnimationFrame(function(){el.classList.add('go'
         </h1>
         <div class="cta rv">
           <a class="btn btn-primary glow-run" href="#work">View my work <svg class="i" aria-hidden="true"><use href="#i-right"/></svg></a>
-          <a class="btn" href="cv.html"><svg class="i" aria-hidden="true"><use href="#i-doc"/></svg>My CV</a>
+          <a class="btn" href="Osama_Sunaallah_Resume.pdf" data-cv><svg class="i" aria-hidden="true"><use href="#i-doc"/></svg>My CV</a>
         </div>
         <div class="creds rv-st" id="creds">
           <div class="cred"><span class="dot"><svg class="i" aria-hidden="true"><use href="#i-award"/></svg></span><div><b>PMP®</b><small>PMI certified</small></div></div>
@@ -1541,11 +1606,7 @@ whenFont(function(){fit();requestAnimationFrame(function(){el.classList.add('go'
 </section>
 </main>
 
-<footer>
-  <div class="wrap foot">
-    <span>© 2026 Osama Sunaallah | Portfolio</span>
-  </div>
-</footer>
+<!-- 18.12.2026 (Osama: "remove footer in all views") -->
 
 <dialog id="lb" aria-label="Certificate preview">
   <button class="close" id="lbClose" aria-label="Close preview"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
@@ -1849,7 +1910,7 @@ if(mounts.length){
     ticking=false;if(!near)return;
     // 17.12.2026 (Osama: "all 3 wallpapers walk with the experience"): one progress value Q (0..3) runs over the pinned part of the runway
     // (equal scroll per scene); role i lights, its line fills and its Riyadh scene shows as Q passes i, so roles and scenes move together
-    var xr=xs.getBoundingClientRect(),xt=parseFloat(getComputedStyle(xPin).top)||0,xh=xPin.offsetHeight,Q=reduce?3:3*Math.max(0,Math.min(1,getComputedStyle(xPin).position==='sticky'?(xt-xr.top)/Math.max(1,xr.height-xh):(innerHeight-xh-xr.top)/Math.max(1,innerHeight-xh-66))),/* phones (not frozen): the three roles play while the whole block is on screen */on=Math.max(0,Math.min(2,Math.floor(Q)));
+    var xr=xs.getBoundingClientRect(),lr=rows[0].parentNode.getBoundingClientRect(),xt=parseFloat(getComputedStyle(xPin).top)||0,xh=xPin.offsetHeight,Q=reduce?3:3*Math.max(0,Math.min(1,getComputedStyle(xPin).position==='sticky'?(xt-xr.top)/Math.max(1,xr.height-xh):(innerHeight*.6-lr.top)/Math.max(1,lr.height))),/* phones (not frozen), 18.12.2026 (Osama: "the second scene is skipped", "align the scroll"): a reading line at 60% of the screen walks down the list; each role and its scene switch on as the line reaches it */on=Math.max(0,Math.min(2,Math.floor(Q)));
     rows.forEach(function(r,i){
       var p=Math.max(0,Math.min(1,Q-i)).toFixed(3);
       if(p!==last[i]){last[i]=p;r.style.setProperty('--p',p)}
@@ -2295,6 +2356,36 @@ document.querySelectorAll('.btn,.card-foot .link').forEach(function(b){[].slice.
 var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 vs.forEach(function(v){v.removeAttribute('autoplay');v.pause();if(reduce)return;
 new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var p=v.play();if(p&&p.catch)p.catch(function(){})}else v.pause()})},{threshold:.2}).observe(v)})})();
+</script>
+<script>
+/* 18.12.2026 (Osama: "a link to the CV PDF that opens from a letter effect", then "the CV inside the website, like an image with working links"):
+   My CV: the envelope opens, the letter rises, the screen fades to white and the resume page fades in over it; closing (button, Esc or the
+   phone's back) fades the page out, the letter goes back in and the envelope closes. The link still points to the PDF (Ctrl/Cmd-click, no script) */
+(function(){var a=document.querySelector('a[data-cv]');if(!a)return;
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,root=document.documentElement,v=null,busy=false,
+    ENV='<div class="env"><div class="back"></div><div class="paper"><b>Resume</b><small>Osama Sunaallah</small></div><div class="front"></div><div class="flap"></div><span class="seal"></span></div>',
+    PAGE='<div class="cvv-bar"><button type="button" class="cvv-z" aria-label="Zoom" aria-pressed="false">+</button><a href="Osama_Sunaallah_Resume.pdf" download>Download PDF</a><button type="button" class="cvv-c" aria-label="Close resume">&times;</button></div>'+
+      '<div class="cvv-page"><img src="assets/resume-cv.webp" width="1653" height="2339" alt="Resume of Osama Sunaallah, Industrial Engineer">'+
+      '<a href="mailto:osamasunaallah@gmail.com" target="_blank" rel="noopener" style="left:14.21%;top:9.27%;width:16.44%;height:1.03%" aria-label="osamasunaallah@gmail.com"></a><a href="tel:+966570009410" target="_blank" rel="noopener" style="left:33.57%;top:9.27%;width:10.35%;height:1.03%" aria-label="+966570009410"></a><a href="https://www.linkedin.com/in/osamasunaallah/" target="_blank" rel="noopener" style="left:45.14%;top:9.27%;width:19.85%;height:1.03%" aria-label="www.linkedin.com/in/osamasunaallah"></a><a href="https://osamasunaallah.github.io/Portfolio/" target="_blank" rel="noopener" style="left:66.21%;top:9.27%;width:21.31%;height:1.03%" aria-label="osamasunaallah.github.io/Portfolio"></a><a href="https://osamasunaallah.github.io/VeriGate/" target="_blank" rel="noopener" style="left:8.12%;top:58.34%;width:30.69%;height:1.03%" aria-label="osamasunaallah.github.io/VeriGate"></a><a href="https://osamasunaallah.github.io/HydraCap/" target="_blank" rel="noopener" style="left:8.12%;top:62.73%;width:40.43%;height:1.03%" aria-label="osamasunaallah.github.io/HydraCap"></a><a href="https://www.credly.com/badges/596bb7a2-8001-4bcc-ad8b-c9ab75b720d1" target="_blank" rel="noopener" style="left:55.74%;top:74.17%;width:13.15%;height:1.03%" aria-label="www.credly.com/badges/596bb7a2-8001-4bcc-ad8b-c9ab75b720d1"></a><a href="https://www.credly.com/badges/158bf623-7887-4cb8-b83b-63b30ed50d21" target="_blank" rel="noopener" style="left:61.58%;top:75.55%;width:13.15%;height:1.03%" aria-label="www.credly.com/badges/158bf623-7887-4cb8-b83b-63b30ed50d21"></a><a href="https://eservices.saudieng.sa/ar/accreditation/pages/validation.aspx?Membershipid=1265151" target="_blank" rel="noopener" style="left:41.24%;top:78.3%;width:14.37%;height:1.03%" aria-label="eservices.saudieng.sa/ar/accreditation/pages/validation.aspx"></a><a href="https://coursera.org/verify/E6BLT8IO1QVN" target="_blank" rel="noopener" style="left:39.54%;top:79.68%;width:17.54%;height:1.03%" aria-label="coursera.org/verify/E6BLT8IO1QVN"></a><a href="https://www.theforage.com/completion-certificates/CA4pBqsy4b4PdyaBP/douE8ih9jWMQ2P7sS_CA4pBqsy4b4PdyaBP_6b15079a25f6638ad6c086eb_1796544195302_completion_certificate.pdf" target="_blank" rel="noopener" style="left:45.03%;top:81.1%;width:24.87%;height:1.03%" aria-label="www.theforage.com/completion-certificates/CA4pBqsy4b4PdyaBP/douE8ih9jWMQ2P7sS_CA4pBqsy4b4PdyaBP_6b15079a25f6638ad6c086eb_1796544195302_completion_certificate.pdf"></a><a href="https://www.theforage.com/completion-certificates/SKZxezskWgmFjRvj9/ntTvo6ru6Tq3A2JPq_SKZxezskWgmFjRvj9_6b15079a25f6638ad6c086eb_1796547457599_completion_certificate.pdf" target="_blank" rel="noopener" style="left:42.4%;top:82.48%;width:24.52%;height:1.03%" aria-label="www.theforage.com/completion-certificates/SKZxezskWgmFjRvj9/ntTvo6ru6Tq3A2JPq_SKZxezskWgmFjRvj9_6b15079a25f6638ad6c086eb_1796547457599_completion_certificate.pdf"></a><a href="https://www.theforage.com/completion-certificates/9PBTqmSxAf6zZTseP/io9DzWKe3PTsiS6GG_9PBTqmSxAf6zZTseP_6b15079a25f6638ad6c086eb_1796553493382_completion_certificate.pdf" target="_blank" rel="noopener" style="left:40.97%;top:83.86%;width:24.59%;height:1.03%" aria-label="www.theforage.com/completion-certificates/9PBTqmSxAf6zZTseP/io9DzWKe3PTsiS6GG_9PBTqmSxAf6zZTseP_6b15079a25f6638ad6c086eb_1796553493382_completion_certificate.pdf"></a><a href="https://energytracks-sa.com/" target="_blank" rel="noopener" style="left:21.94%;top:19.11%;width:9.23%;height:1.3%" aria-label="energytracks-sa.com"></a><a href="https://www.alsafidanone.com/" target="_blank" rel="noopener" style="left:28.36%;top:26.66%;width:9.45%;height:1.06%" aria-label="www.alsafidanone.com"></a><a href="https://www.alfaisal.edu/en/" target="_blank" rel="noopener" style="left:33.35%;top:32.77%;width:25.24%;height:1.06%" aria-label="www.alfaisal.edu/en"></a><a href="https://osamasunaallah.github.io/Supply-Chain/" target="_blank" rel="noopener" style="left:8.08%;top:49.5%;width:31.86%;height:1.07%" aria-label="osamasunaallah.github.io/Supply-Chain"></a><a href="https://osamasunaallah.github.io/Supplier-Evaluation/" target="_blank" rel="noopener" style="left:8.08%;top:53.89%;width:28.96%;height:1.07%" aria-label="osamasunaallah.github.io/Supplier-Evaluation"></a><a href="https://osamasunaallah.github.io/Supply-Chain-Office/" target="_blank" rel="noopener" style="left:8.08%;top:45.11%;width:24.49%;height:1.07%" aria-label="osamasunaallah.github.io/Supply-Chain-Office"></a><a href="https://osamasunaallah.github.io/Panel-Planner/" target="_blank" rel="noopener" style="left:8.08%;top:40.72%;width:31.64%;height:1.07%" aria-label="osamasunaallah.github.io/Panel-Planner"></a></div>';
+  function env(c){var o=document.createElement('div');o.className='cvx '+c;o.setAttribute('aria-hidden','true');o.innerHTML=ENV;document.body.appendChild(o);return o}
+  function show(){v=document.createElement('div');v.className='cvv';v.setAttribute('role','dialog');v.setAttribute('aria-modal','true');v.setAttribute('aria-label','Resume');v.innerHTML=PAGE;
+    document.body.appendChild(v);root.style.overflow='hidden';v.querySelector('.cvv-c').addEventListener('click',function(){history.state&&history.state.cv?history.back():hide()});
+    v.querySelector('.cvv-z').addEventListener('click',function(){var z=v.classList.toggle('zoom');this.textContent=z?'\u2212':'+';this.setAttribute('aria-pressed',z)});
+    requestAnimationFrame(function(){v.classList.add('on');v.querySelector('.cvv-c').focus({preventScroll:true})})}
+  function hide(){if(!v||busy)return;busy=true;var o=reduce?null:env('close');v.classList.remove('on');var w=v;v=null;
+    setTimeout(function(){w.remove();root.style.overflow=''},260);
+    setTimeout(function(){if(o)o.remove();busy=false;a.focus({preventScroll:true})},reduce?270:3050)}
+  a.addEventListener('click',function(e){
+    if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||v||busy)return;
+    e.preventDefault();new Image().src='assets/resume-cv.webp';history.pushState({cv:1},'');
+    if(reduce){show();return}
+    busy=true;var o=env('open');
+    setTimeout(function(){o.classList.add('go')},2100);
+    setTimeout(function(){show();setTimeout(function(){o.remove();busy=false},300)},2420);
+  });
+  addEventListener('popstate',function(){if(v)hide()});
+  addEventListener('keydown',function(e){if(e.key==='Escape'&&v)history.state&&history.state.cv?history.back():hide()});
+})();
 </script>
 </body>
 </html>
