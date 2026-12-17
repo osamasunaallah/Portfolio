@@ -572,7 +572,8 @@ sup{line-height:0;position:relative;vertical-align:baseline;top:-.5em}
 .xp-title{display:block;margin-top:10px;font:600 clamp(15px,1.4vw,18px) "EB Garamond";color:var(--c)}
 
 .xp-role small{display:block;margin-top:5px;font:500 12.5px "IBM Plex Mono";color:var(--muted)}
-.xp-row+.xp-row .xp-when,.xp-row+.xp-row .xp-role{border-top:1px solid var(--line)}
+/* 18.12.2026 (Osama: "remove the lines between the experience"): no dividers between rows, every width */
+.xp-row+.xp-row .xp-when,.xp-row+.xp-row .xp-role,.xp-row+.xp-row .xp-role>div{border-top:0!important}
 /* lit state: the light has reached this role */
 .xp-row .xp-big,.xp-row .xp-co,.xp-row .xp-logo,.xp-row .xp-title{transition:color .4s,text-shadow .5s,opacity .4s,transform .45s var(--ease),box-shadow .45s}
 .fx .xp-row:not(.lit) .xp-big{color:color-mix(in srgb,var(--fg) 22%,transparent)}
