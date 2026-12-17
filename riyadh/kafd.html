@@ -121,7 +121,7 @@ addEventListener('resize',start);document.addEventListener('visibilitychange',st
 reduce.addEventListener('change',start);
 addEventListener('message',e=>{if(e.source===parent&&(e.data==='play'||e.data==='pause')&&paused!==(e.data==='pause')){paused=e.data==='pause';start()}});
 photo.onload=()=>{ready=true;start()};
-photo.src='https://upload.wikimedia.org/wikipedia/commons/thumb/8/86/King_Abdullah_Financial_District_%28KAFD%29%2C_Riyadh%2C_Saudi_Arabia%2C_2026.jpg/1920px-King_Abdullah_Financial_District_%28KAFD%29%2C_Riyadh%2C_Saudi_Arabia%2C_2026.jpg';
+photo.src='kafd.jpg'; // 17.12.2026: served locally (Wikimedia 1920px rendition of the source above, CC BY-SA 4.0)
 })();
 </script>
 </html>

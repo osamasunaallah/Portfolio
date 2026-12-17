@@ -110,7 +110,7 @@ addEventListener('resize',start);document.addEventListener('visibilitychange',st
 reduce.addEventListener('change',start);
 addEventListener('message',e=>{if(e.source===parent&&(e.data==='play'||e.data==='pause')&&paused!==(e.data==='pause')){paused=e.data==='pause';start()}});
 photo.onload=()=>{ready=true;start()};
-photo.src='https://images.unsplash.com/photo-1506795213373-430e921fe2ed?w=2160&q=89&fm=webp';
+photo.src='kingdom-centre.webp'; // 17.12.2026: served locally (downloaded from the Unsplash link above, unchanged)
 })();
 </script>
 </html>
