@@ -112,8 +112,8 @@ document.addEventListener('pointerleave',()=>tx=ty=0);
 addEventListener('resize',start);document.addEventListener('visibilitychange',start);
 reduce.addEventListener('change',start);
 addEventListener('message',e=>{if(e.source===parent&&(e.data==='play'||e.data==='pause')&&paused!==(e.data==='pause')){paused=e.data==='pause';start()}});
-photo.onload=()=>{ready=true;start()};
-photo.src='kingdom-centre.webp'; // 17.12.2026: served locally (downloaded from the Unsplash link above, unchanged)
+photo.onload=()=>{(photo.decode?photo.decode():Promise.resolve()).catch(()=>{}).then(()=>{ready=true;start()})};/* 18.12.2026: decoded off the main thread before the first draw */
+photo.src=Math.max(innerWidth,innerHeight)<800?'kingdom-centre-s.webp':'kingdom-centre.webp';/* 18.12.2026 (Osama: lag on phones): a 1080px copy in small boxes */ // 17.12.2026: served locally (downloaded from the Unsplash link above, unchanged)
 })();
 </script>
 </html>

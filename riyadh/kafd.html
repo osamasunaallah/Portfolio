@@ -123,8 +123,8 @@ document.addEventListener('pointerleave',()=>tx=ty=0);
 addEventListener('resize',start);document.addEventListener('visibilitychange',start);
 reduce.addEventListener('change',start);
 addEventListener('message',e=>{if(e.source===parent&&(e.data==='play'||e.data==='pause')&&paused!==(e.data==='pause')){paused=e.data==='pause';start()}});
-photo.onload=()=>{ready=true;start()};
-photo.src='kafd.jpg'; // 17.12.2026: served locally (Wikimedia 1920px rendition of the source above, CC BY-SA 4.0)
+photo.onload=()=>{(photo.decode?photo.decode():Promise.resolve()).catch(()=>{}).then(()=>{ready=true;start()})};/* 18.12.2026: decoded off the main thread before the first draw */
+photo.src=Math.max(innerWidth,innerHeight)<800?'kafd-s.webp':'kafd.jpg';/* 18.12.2026 (Osama: lag on phones): a 1080px copy in small boxes */ // 17.12.2026: served locally (Wikimedia 1920px rendition of the source above, CC BY-SA 4.0)
 })();
 </script>
 </html>
