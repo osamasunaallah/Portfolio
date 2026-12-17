@@ -157,14 +157,14 @@ svg.i{width:18px;height:18px;flex:none}
   -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 18%,#000 72%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 18%,#000 72%,transparent 100%)}
 :root[data-theme="dark"] .hero-film{display:block}
 .hero-film video{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:62% 30%;
-  opacity:0;transform:translateY(16%) scale(1.08);transition:opacity 1.6s ease;animation:filmPush 26s ease-in-out infinite alternate}
+  opacity:0;transform:translateY(30%) scale(1.08);transition:opacity 1.6s ease;animation:filmPush 26s ease-in-out infinite alternate}
 .hero-film video.on{opacity:.9}
-@keyframes filmPush{to{transform:translateY(14%) scale(1.15)}}
+@keyframes filmPush{to{transform:translateY(28%) scale(1.15)}}/* 17.12.2026 (Osama: "the globe not hiding the certifications"): Earth pushed lower (was 16%/14%) so its bright rim sits under the centred certifications */
 @supports (animation-timeline:view()){.hero-film{animation:filmOut linear both;animation-timeline:view();animation-range:exit 0% exit 60%}}
 @keyframes filmOut{to{opacity:0;transform:translateY(6%)}}
 @media (prefers-reduced-motion:reduce){.hero-film video{animation:none}}
 /* phones: a tall narrow hero would crop the Earth to a flat haze, so the clip is sized wider than the screen and anchored low, which keeps the curve of the rim */
-@media (max-width:760px){.hero-film video{width:260%;height:auto;aspect-ratio:1600/904;left:50%;top:auto;bottom:16%;translate:-50% 0;object-fit:fill;transform:none;animation:filmPushM 26s ease-in-out infinite alternate}}
+@media (max-width:760px){.hero-film video{width:260%;height:auto;aspect-ratio:1600/904;left:50%;top:auto;bottom:-8%;translate:-50% 0;object-fit:fill;transform:none;animation:filmPushM 26s ease-in-out infinite alternate}}
 @keyframes filmPushM{to{transform:scale(1.06)}}
 /* the Earth lights the bottom-left now; the old warm glow there was cut off by the hero's edge */
 :root[data-theme="dark"] .hero .aurora.b{display:none}
@@ -174,10 +174,16 @@ svg.i{width:18px;height:18px;flex:none}
 .collage::before{content:"";position:absolute;inset:8%;border-radius:50%;background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--a2) 22%,transparent),transparent 62%)}
 .glass{position:absolute;border-radius:18px;overflow:hidden;border:1px solid var(--line-2);box-shadow:0 30px 60px -24px rgba(0,0,0,.6);background:var(--card);transition:transform .8s var(--ease)}
 .glass img{display:block;width:100%;height:100%;object-fit:cover}
-.g1{width:74%;aspect-ratio:1200/627;right:0;top:6%;transform:rotate(3deg);animation:fl 9s ease-in-out infinite}
-.g2{width:70%;aspect-ratio:1200/627;left:0;top:36%;transform:rotate(-4deg);animation:fl 10s ease-in-out infinite -3s;z-index:2}
-.g3{width:46%;aspect-ratio:928/565;right:4%;bottom:6%;transform:rotate(4deg);animation:fl 8s ease-in-out infinite -5s;z-index:3}
-.g4{width:28%;aspect-ratio:4/5;left:9%;top:0;transform:rotate(-6deg);animation:fl 11s ease-in-out infinite -2s;z-index:1}
+/* 17.12.2026 (Osama: "remove the pills but keep them there"): the certifications stay as plain text with their award icon, no boxes */
+.hero .creds .cred{background:none;border:0;box-shadow:none!important;padding:0;border-radius:0;transform:none}
+/* 17.12.2026 (Osama: "remove the shadows … add a small line between them") */
+.hero .creds .cred+.cred{border-left:1px solid var(--line-2);padding-left:22px}
+.hero .creds .cred .dot{display:grid;width:auto;height:auto;background:none!important;box-shadow:none;border-radius:0;color:var(--a1)}
+.hero .creds .cred .dot .i{width:20px;height:20px}
+.hero .creds{gap:22px}
+@media (max-width:560px){.hero .creds{gap:8px}.hero .creds .cred{gap:6px;justify-content:flex-start}.hero .creds .cred+.cred{padding-left:8px}.hero .creds .cred .dot .i{width:15px;height:15px}}
+.g3{width:36%;aspect-ratio:928/565;right:3%;bottom:1%;transform:rotate(4deg);animation:fl 8s ease-in-out infinite -5s;z-index:5}
+.g4{width:20%;aspect-ratio:4/5;left:12%;top:0;transform:rotate(-6deg);animation:fl 11s ease-in-out infinite -2s;z-index:3}
 @keyframes fl{50%{translate:0 -12px}}
 @media (hover:hover) and (pointer:fine){.collage:hover .g1{transform:rotate(1deg) translateY(-6px)}}@media (hover:hover) and (pointer:fine){.collage:hover .g2{transform:rotate(-2deg)}}@media (hover:hover) and (pointer:fine){.collage:hover .g3{transform:rotate(2deg)}}
 .stage-tag{position:absolute;z-index:4;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;border:1px solid var(--line-2);background:color-mix(in srgb,var(--card) 94%,transparent);box-shadow:var(--shadow);font-size:13px;animation:bob 6s ease-in-out infinite}
@@ -299,7 +305,7 @@ details.more .inner{color:var(--fg-soft);font-size:14.5px;display:grid;gap:8px;p
 /* 02.12.2026 (Osama: "the font looks bad; try a serif, maybe a thicker one"): the big word alone is set in DM Serif Display,
    a heavy display serif whose hairlines stay solid under the see-through outline; the page keeps EB Garamond */
 .vg-word .vw i{font-family:"DM Serif Display",Georgia,serif!important;font-weight:400!important}
-@media (max-width:560px){.vg-stage{height:min(128vw,600px)}.vg-big,.vg-word{bottom:24%}.rfid{bottom:3%;left:4px;width:132px}.rfid .rf-id{white-space:nowrap;font-size:10px;letter-spacing:.04em}.rf-hint{bottom:calc(3% + 132px / 1.586 + 10px);left:4px}}
+@media (max-width:560px){.vg-stage{height:min(128vw,600px)}.vg-big,.vg-word{bottom:24%}.vg-big{top:7%;bottom:31%;left:6%;right:6%}/* 17.12.2026 (Osama: "make the model view smaller, only on mobile"): was the full stage, the device ran off both edges */.rfid{bottom:3%;left:4px;width:132px}.rfid .rf-id{white-space:nowrap;font-size:10px;letter-spacing:.04em}.rf-hint{bottom:calc(3% + 132px / 1.586 + 10px);left:4px}}
 
 /* about + skills */
 .about{display:grid;grid-template-columns:1fr 1fr;gap:48px}
@@ -575,6 +581,33 @@ sup{line-height:0;position:relative;vertical-align:baseline;top:-.5em}
 .xp-row.lit .xp-big{text-shadow:0 0 34px color-mix(in srgb,var(--c) 70%,transparent),0 0 2px color-mix(in srgb,var(--c) 45%,transparent)}
 .xp-row.lit .xp-dot{background:var(--c);border-color:var(--c);transform:scale(1.15);box-shadow:0 0 0 7px color-mix(in srgb,var(--c) 18%,transparent),0 0 22px var(--c)}
 .xp-row.lit .xp-logo{box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 55%,transparent),0 18px 44px -14px color-mix(in srgb,var(--c) 70%,transparent)}
+/* 17.12.2026 (Osama: "use these three animations as backgrounds for the experience instead of the one you made"): three animated Riyadh
+   photo scenes (riyadh/*.html, his files, 16 s loops) fill the section behind the timeline; the lit role picks the scene, which cross-fades in.
+   Only the visible scene draws (play/pause messages); the frames take no clicks, so links and scrolling are untouched. */
+.xp{position:relative}
+/* 17.12.2026 (Osama: "change each figure when I can see most of it … the second takes more scroll than the others … play with the scroll"):
+   the section is a tall runway and its content stays pinned to the screen; the three scenes (and roles) each get the same scroll length */
+.xp.sec{height:190svh;padding:0}/* 17.12.2026 (Osama: "shorter scroll"): 90vh of pinned scroll, 30vh per role (was 165vh) */
+.xp-pin{position:sticky;top:0;height:100svh;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;justify-content:center;padding:84px 0 40px;box-sizing:border-box}
+.xp-pin>.wrap{width:100%}
+/* 17.12.2026 (Osama: "towers on the right, a bit smaller; make the blending better"): the scenes fill the right 60% only
+   (narrower frame = the tower drawn smaller), fading in from the left and softly at top and bottom; no section border line */
+.xp-bg{position:absolute;top:0;bottom:0;left:40%;right:0;z-index:-1;pointer-events:none;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 38%),linear-gradient(180deg,transparent 0,#000 12%,#000 88%,transparent 100%);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,transparent 0,#000 38%),linear-gradient(180deg,transparent 0,#000 12%,#000 88%,transparent 100%);mask-composite:intersect}
+@media (max-width:760px){.xp-pin{padding:74px 0 34px}.xp-pin .sec-head{margin-bottom:6px}.xp-pin .sec-head h2{font-size:32px!important}.xp-pin .xp-when{padding:10px 0 0}.xp-pin .xp-role{padding:4px 0 10px}.xp-pin .xp-dot,.xp-pin .xp-row:first-child .xp-line{top:32px}.xp-pin .xp-row:last-child .xp-line{height:32px}.xp-pin .xp-logo{width:52px;border-radius:14px}.xp-pin .xp-big{font-size:40px}}
+@media (max-width:760px){.xp-bg{left:0}.xp-bg::after{content:"";position:absolute;inset:0;background:rgba(3,11,29,.5)}
+  .xp-bg{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 18%,#000 82%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 18%,#000 82%,transparent 100%)}}
+/* 17.12.2026 (Osama: "make the scrolling through experience less"): tighter rows and section on desktop */
+.xp-role .xp-co,.xp-role .xp-title,.xp-role small{text-shadow:0 1px 14px rgba(3,11,29,.85),0 0 2px rgba(3,11,29,.6)}
+@media (min-width:761px){.xp-when{padding:28px 0}.xp-role{padding:20px 0}.xp-dot{top:54px}.xp-row:first-child .xp-line{top:54px}.xp-row:last-child .xp-line{height:54px}}
+.xp-bg iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transform:scale(1.06);transition:opacity 1.1s var(--ease),transform 1.8s var(--ease)}
+.xp-bg iframe.on{opacity:1;transform:none}
+/* 17.12.2026 (Osama: "remove the texts here"): the photo credits left the section for the footer (the KAFD photo's CC BY-SA licence needs one) */
+.foot-credit{display:block;margin-top:8px;font-size:11.5px;line-height:1.5;opacity:.75}.foot-credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+/* 17.12.2026 (Osama: "make the lines between experiences shorter so they are not over the backgrounds"): the divider fades out before the scene */
+.xp-row+.xp-row .xp-role{border-image:linear-gradient(90deg,var(--line) 0,var(--line) 30%,transparent 62%) 1}
+@media (prefers-reduced-motion:reduce){.xp-bg iframe{transition:none;transform:none}}
 
 @media (max-width:760px){
   .xp-row{grid-template-columns:34px minmax(0,1fr);column-gap:16px}
@@ -608,9 +641,9 @@ sup{line-height:0;position:relative;vertical-align:baseline;top:-.5em}
 .work-loop{position:relative;overflow:hidden;padding:8px 0 4px;margin:-8px 0 0;
   -webkit-mask:linear-gradient(90deg,transparent,#000 4% 96%,transparent);mask:linear-gradient(90deg,transparent,#000 4% 96%,transparent)}
 .work.work-track{display:flex;gap:22px;width:max-content;will-change:transform;touch-action:pan-y;padding-bottom:14px}
-.work.work-track>.card{flex:0 0 min(780px,68vw);grid-column:auto}
+.work.work-track>.card{flex:0 0 min(640px,56vw);grid-column:auto}/* 17.12.2026: was min(780px,68vw) */
 .work.work-track>.card.hide{display:none}
-@media (max-width:860px){.work.work-track>.card{flex-basis:86vw}}
+@media (max-width:860px){.work.work-track>.card{flex-basis:80vw}}
 @media (prefers-reduced-motion: reduce){.work-loop,.work-loop.native{overflow-x:auto;-webkit-mask:none;mask:none}}
 /* Background stream v6 (19.11.2026): one live WebGL stream along the whole page, a parallax layer behind the content */
 main,footer{position:relative;z-index:1}
@@ -632,7 +665,7 @@ body *:not(svg):not(svg *):not(:is(h1,h2,h3,h1 *,h2 *,h3 *,.xp-big,.sf-mono,.vg-
   .btn:hover .i,.card-foot .link:hover .i{transform:translateX(3px)}}
 @keyframes btSlide{0%{transform:none}46%{transform:translateX(105%)}46.01%{transform:translateX(-105%)}100%{transform:none}}
 .btn:active,.card-foot .link:active{transform:scale(.96);transition-duration:.1s}
-/* moving border glow (01.12.2026, Osama): only on "View my work" (header) and "Message me on LinkedIn" (contact);
+/* moving border glow (01.12.2026, Osama): only on "View my work" (header) and "View LinkedIn" (contact);
    a cobalt-to-beige light keeps travelling around the button's edge, with a soft halo */
 @property --ba{syntax:"<angle>";inherits:false;initial-value:0deg}
 :root .btn.glow-run,:root[data-theme="dark"] .btn.glow-run{position:relative;isolation:isolate;background:transparent}
@@ -649,6 +682,12 @@ body *:not(svg):not(svg *):not(:is(h1,h2,h3,h1 *,h2 *,h3 *,.xp-big,.sf-mono,.vg-
    smaller name, wider gap, no top margin left over from the removed eyebrow, and the padding balanced around the
    space under the floating nav, so the content is centred in the landing view */
 @media (min-width:981px){.hero{padding:108px 0 32px}.hero-grid{gap:64px}.hero h1{margin-top:0!important}}
+/* 17.12.2026 (Osama: "remove the projects from the landing page, keep my name in the middle"): the hero is one centred column */
+.hero-grid,.hero-grid[class]{grid-template-columns:minmax(0,1fr)!important;justify-items:center;text-align:center}
+.hero h1{font-size:clamp(64px,10vw,150px)!important}
+.hero .cta,.hero .creds{justify-content:center}
+.hero .creds .cred{text-align:left}
+@media (max-width:980px){.hero{min-height:100svh}} /* phones and tablets: the name sits in the middle of the first screen too */
 .hero .cta .btn{font-size:17px;padding:14px 24px}
 .cred b{font-size:16px}.cred small{font-size:13.5px}
 .nav-links a{font-size:16px}
@@ -727,6 +766,12 @@ p{text-wrap:pretty}
 @media (max-width:760px){.nav .nav-links{display:none}.nav{justify-content:center}
   .nav .nav-word{display:block;padding:6px 18px 4px;font:400 34px/1 "Great Vibes",cursive;font-family:"Great Vibes","EB Garamond",Georgia,serif!important;font-size-adjust:none;letter-spacing:0;color:var(--fg);text-decoration:none}}
 @media (max-width:380px){.hero .cred{padding:8px 4px}.hero .cred b{font-size:12.5px}.hero .cred small{font-size:10.5px}.hero .cta .btn{font-size:14px;padding:0 13px}}
+/* 17.12.2026 (Osama: "fit the landing page well in the mobile view, align the texts"): on phones the name fills the
+   content width, the two buttons share the row equally (same edges as the badges), badge text a little larger */
+@media (max-width:560px){.hero h1{font-size:19vw!important;line-height:.92;margin-bottom:22px!important}.hero h1 .ln{padding-right:0}
+  .hero .cta .btn{flex:1 1 0;min-width:0;font-size:15px;padding:0 8px;gap:5px}
+  .hero .cred{padding:10px 4px}.hero .cred b{font-size:clamp(11.5px,3.2vw,14px)}.hero .cred small{font-size:clamp(10.5px,2.95vw,12px)}}
+@media (max-width:380px){.hero .cta .btn{font-size:14.5px}.hero .cred b{font-size:clamp(11.5px,3.2vw,14px)}.hero .cred small{font-size:clamp(10.5px,2.95vw,12px)}}
 
 /* (the halves are 99.6% opaque on purpose: the page underneath is then drawn during the hold, not in the opening frame) */
 /* Opening screen (22.11.2026), after the "headline reveal" video Osama sent: the name and "Portfolio" sit small on black,
@@ -1064,7 +1109,7 @@ whenFont(function(){fit();requestAnimationFrame(function(){el.classList.add('go'
   <symbol id="i-zoom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
-  <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol><symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></symbol>
 </svg>
 
@@ -1088,20 +1133,13 @@ whenFont(function(){fit();requestAnimationFrame(function(){el.classList.add('go'
         </h1>
         <div class="cta rv">
           <a class="btn btn-primary glow-run" href="#work">View my work <svg class="i" aria-hidden="true"><use href="#i-right"/></svg></a>
-          <a class="btn" href="https://www.linkedin.com/in/osamasunaallah/" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-in"/></svg>LinkedIn</a>
+          <a class="btn" href="cv.html"><svg class="i" aria-hidden="true"><use href="#i-doc"/></svg>My CV</a>
         </div>
         <div class="creds rv-st" id="creds">
           <div class="cred"><span class="dot"><svg class="i" aria-hidden="true"><use href="#i-award"/></svg></span><div><b>PMP®</b><small>PMI certified</small></div></div>
           <div class="cred"><span class="dot"><svg class="i" aria-hidden="true"><use href="#i-award"/></svg></span><div><b>CAPM®</b><small>PMI certified</small></div></div>
           <div class="cred"><span class="dot"><svg class="i" aria-hidden="true"><use href="#i-award"/></svg></span><div><b>Lean Six Sigma</b><small>Yellow Belt</small></div></div>
         </div>
-      </div>
-      <div class="collage rv" aria-hidden="true">
-        <div class="glass g1"><img src="assets/proj-supply-chain.webp?v=2" alt=""></div>
-        <div class="glass g2"><img src="assets/proj-supplier-scorecard.webp?v=2" alt=""></div>
-        <div class="glass g3 device"><div class="dev3d" data-dev="hero"></div></div>
-        <div class="glass g4 device"><div class="bottle3d" data-bottles="cap"></div></div>
-        <div class="stage-tag t1"><span class="sq"><svg class="i" aria-hidden="true"><use href="#i-cube"/></svg></span><div><b>6 projects</b><small>AI, Planning, Supply chain, IoT, Product</small></div></div>
       </div>
     </div>
   </div>
@@ -1125,7 +1163,13 @@ whenFont(function(){fit();requestAnimationFrame(function(){el.classList.add('go'
   </div>
 </section>
 
-<section class="sec xp" id="experience" style="border-top:1px solid var(--line)">
+<section class="sec xp" id="experience">
+<div class="xp-pin">
+  <div class="xp-bg" aria-hidden="true">
+    <iframe class="on" src="riyadh/kingdom-centre.html?paused" title="" tabindex="-1" loading="lazy"></iframe>
+    <iframe src="riyadh/king-fahd-road.html?paused" title="" tabindex="-1" loading="lazy"></iframe>
+    <iframe src="riyadh/kafd.html?paused" title="" tabindex="-1" loading="lazy"></iframe>
+  </div>
   <div class="wrap">
     <div class="sec-head">
       <div><h2>Professional<br><span class="grad-text">experience</span></h2></div>
@@ -1157,6 +1201,7 @@ whenFont(function(){fit();requestAnimationFrame(function(){el.classList.add('go'
       </li>
     </ol>
   </div>
+</div>
 </section>
 
 <section class="sec" id="work" style="border-block:1px solid var(--line)">
@@ -1175,7 +1220,7 @@ whenFont(function(){fit();requestAnimationFrame(function(){el.classList.add('go'
         <div class="card-body">
           <h3>Panel Manpower Planner</h3>
           <p>Finite-capacity scheduling for an electrical panel line. Enter an order and the crew; it simulates the line and returns working days with a margin, weekly capacity and the bottleneck station.</p>
-          <div class="card-foot"><a class="link" href="https://osamasunaallah.github.io/Panel-Planner/" target="_blank" rel="noopener">View project <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+          <div class="card-foot"><a class="link" href="https://osamasunaallah.github.io/Panel-Planner/" target="_blank" rel="noopener">Plan crews <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
         </div>
       </article>
       <article class="card" data-cat="sc">
@@ -1183,7 +1228,7 @@ whenFont(function(){fit();requestAnimationFrame(function(){el.classList.add('go'
         <div class="card-body">
           <h3>Supply Chain Office</h3>
           <p>Five AI colleagues that sort my inbox, file documents, update the trackers, audit orders and prepare reports. Walk through the office in 3D; nothing leaves without my approval.</p>
-          <div class="card-foot"><a class="link" href="https://osamasunaallah.github.io/Supply-Chain-Office/" target="_blank" rel="noopener">View project <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+          <div class="card-foot"><a class="link" href="https://osamasunaallah.github.io/Supply-Chain-Office/" target="_blank" rel="noopener">Enter office <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
         </div>
       </article>
       <article class="card" data-cat="sc">
@@ -1208,7 +1253,7 @@ whenFont(function(){fit();requestAnimationFrame(function(){el.classList.add('go'
         <div class="card-body">
           <h3>Supply Chain Control System</h3>
           <p>An Excel tool that tracks purchasing from request to invoice: imports PRs and POs from PDF, links invoices automatically, and sends daily status reports.</p>
-          <div class="card-foot"><a class="link" href="https://osamasunaallah.github.io/Supply-Chain/" target="_blank" rel="noopener">View project <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+          <div class="card-foot"><a class="link" href="https://osamasunaallah.github.io/Supply-Chain/" target="_blank" rel="noopener">Trace orders <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
         </div>
       </article>
       <article class="card" data-cat="sc">
@@ -1228,7 +1273,7 @@ whenFont(function(){fit();requestAnimationFrame(function(){el.classList.add('go'
         <div class="card-body">
           <h3>Supplier Scorecard</h3>
           <p>A live scorecard showing spend, items received and real delivery days for every supplier, built with dynamic arrays and no macros.</p>
-          <div class="card-foot"><a class="link" href="https://osamasunaallah.github.io/Supplier-Evaluation/" target="_blank" rel="noopener">View project <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+          <div class="card-foot"><a class="link" href="https://osamasunaallah.github.io/Supplier-Evaluation/" target="_blank" rel="noopener">Rank suppliers <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
         </div>
       </article>
       <article class="card" data-cat="pd">
@@ -1238,7 +1283,7 @@ whenFont(function(){fit();requestAnimationFrame(function(){el.classList.add('go'
           <p>An IoT receiving device that verifies driver identity and shipment data at the gate with RFID, cutting manual entry and waiting time.</p>
           <div class="card-foot">
             <a class="link" href="#verigate">How it works <svg class="i" aria-hidden="true"><use href="#i-right"/></svg></a>
-            <a class="link" href="https://osamasunaallah.github.io/VeriGate/" target="_blank" rel="noopener">Project site <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            <a class="link" href="https://osamasunaallah.github.io/VeriGate/" target="_blank" rel="noopener">Open gate <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
           </div>
         </div>
       </article>
@@ -1250,7 +1295,7 @@ whenFont(function(){fit();requestAnimationFrame(function(){el.classList.add('go'
           <details class="more"><summary><span class="pm"><svg class="i" style="width:12px;height:12px"><use href="#i-plus"/></svg></span>More about this project</summary>
             <div class="inner"><span>Carrying medication separately is easy to forget. HydraCap puts a compartment into an item people already carry every day.</span><span>I ran concept generation, design evaluation, material selection and prototyping analysis to compare two integration approaches.</span></div>
           </details>
-          <div class="card-foot"><a class="link" href="https://osamasunaallah.github.io/HydraCap/" target="_blank" rel="noopener">Project site <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+          <div class="card-foot"><a class="link" href="https://osamasunaallah.github.io/HydraCap/" target="_blank" rel="noopener">Open cap <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
         </div>
       </article>
     </div>
@@ -1348,7 +1393,7 @@ whenFont(function(){fit();requestAnimationFrame(function(){el.classList.add('go'
     
     <h2>Contact<br><span class="grad-text">information</span></h2>
     <div class="cta">
-      <a class="btn btn-primary glow-run" href="https://www.linkedin.com/in/osamasunaallah/" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-in"/></svg>Message me on LinkedIn</a>
+      <a class="btn btn-primary glow-run" href="https://www.linkedin.com/in/osamasunaallah/" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-in"/></svg>View LinkedIn</a>
       <a class="btn" href="mailto:osamasunaallah@gmail.com"><svg class="i" aria-hidden="true"><use href="#i-mail"/></svg>Send email</a>
     </div>
   </div>
@@ -1358,6 +1403,7 @@ whenFont(function(){fit();requestAnimationFrame(function(){el.classList.add('go'
 <footer>
   <div class="wrap foot">
     <span>© 2026 Osama Sunaallah | Portfolio</span>
+    <small class="foot-credit">Experience backgrounds: Kingdom Centre and King Fahd Road photos by <a href="https://unsplash.com/photos/kingdom-centre-skyscraper-in-riyadh-f5ZB0LHwi0s" target="_blank" rel="noopener">Hala AlGhanim</a> and <a href="https://unsplash.com/photos/aerial-view-of-city-buildings-during-night-time-Y_94YYh3ars" target="_blank" rel="noopener">Damir Babacic</a> on Unsplash; KAFD photo by <a href="https://commons.wikimedia.org/wiki/File:King_Abdullah_Financial_District_%28KAFD%29%2C_Riyadh%2C_Saudi_Arabia%2C_2026.jpg" target="_blank" rel="noopener">Saudi Photos Hub / Saudi Press Agency</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>, cropped and animated; that scene is shared under the same licence.</small>
   </div>
 </footer>
 
@@ -1650,18 +1696,26 @@ if(mounts.length){
 /* Experience: the route line fills with light as you scroll; a role lights up when the light reaches it */
 (function(){
   var rows=[].slice.call(document.querySelectorAll('.xp-row'));if(!rows.length)return;
+  // 17.12.2026: the Experience background scenes; only the lit role's scene plays, and only while the section is near the screen
+  var xs=document.getElementById('experience'),xf=[].slice.call(xs.querySelectorAll('.xp-bg iframe')),xOn=0,xNear=false;
+  function xSync(){xf.forEach(function(f,i){try{f.contentWindow.postMessage(xNear&&i===xOn?'play':'pause','*')}catch(e){}})}
+  xf.forEach(function(f){f.addEventListener('load',xSync)});
+  if('IntersectionObserver' in window)new IntersectionObserver(function(es){xNear=es[0].isIntersecting;xSync()},{rootMargin:'100px 0px'}).observe(xs);
   var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,ticking=false;
   // read every box first, then write (no read-write-read layout thrash), and only while the timeline is near the screen
   var dots=rows.map(function(r){return r.querySelector('.xp-dot')}),last=rows.map(function(){return ''}),near=true;
   if('IntersectionObserver' in window)new IntersectionObserver(function(es){near=es[0].isIntersecting;if(near)onScroll()},{rootMargin:'200px 0px'}).observe(rows[0].parentNode);
   function update(){
-    ticking=false;if(!near)return;var mark=innerHeight*0.62;
-    var m=rows.map(function(r,i){return [r.getBoundingClientRect(),dots[i].getBoundingClientRect()]});
+    ticking=false;if(!near)return;
+    // 17.12.2026 (Osama: "all 3 wallpapers walk with the experience"): one progress value Q (0..3) runs over the pinned part of the runway
+    // (equal scroll per scene); role i lights, its line fills and its Riyadh scene shows as Q passes i, so roles and scenes move together
+    var xr=xs.getBoundingClientRect(),Q=reduce?3:3*Math.max(0,Math.min(1,-xr.top/Math.max(1,xr.height-innerHeight))),on=Math.max(0,Math.min(2,Math.floor(Q)));
     rows.forEach(function(r,i){
-      var b=m[i][0],d=m[i][1],p=(reduce?1:Math.max(0,Math.min(1,(mark-b.top)/Math.max(1,b.height)))).toFixed(3);
+      var p=Math.max(0,Math.min(1,Q-i)).toFixed(3);
       if(p!==last[i]){last[i]=p;r.style.setProperty('--p',p)}
-      r.classList.toggle('lit',reduce||d.top+d.height/2<=mark);
+      r.classList.toggle('lit',Q>=i);
     });
+    if(on!==xOn){xOn=on;xf.forEach(function(f,i){f.classList.toggle('on',i===on)});xSync()}
   }
   function onScroll(){if(!ticking){ticking=true;requestAnimationFrame(update)}}
   addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);update();
@@ -1674,7 +1728,7 @@ if(mounts.length){
   var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   // arrows removed (19.11.2026); drag and swipe removed (21.11.2026): the row only drifts, like the certificates
   var GAP=22,x=0,last=0,tw=null,hover=false,inView=true,still=false,order=[].slice.call(track.children),k=1;
-  function speed(){return innerWidth<700?50:120} // 04.12.2026: phones 50 px/s (was 90), easier to read // px per second (certificates move at about 33); eases to 40% on hover but never stops
+  function speed(){return innerWidth<700?50:120} // 04.12.2026: phones 50 px/s (was 90), easier to read // px per second (certificates move at about 33); eases to 40% while a finger rests on it (touch), never stops
   var G=null,W=new WeakMap();addEventListener('resize',function(){G=null;W=new WeakMap()});
   function gap(){return G==null?(G=parseFloat(getComputedStyle(track).columnGap)||GAP):G}
   function cw(c){var w=W.get(c);if(w==null){w=c.offsetWidth;W.set(c,w)}return w}
@@ -1702,8 +1756,7 @@ if(mounts.length){
     else track.style.transform='translate3d('+(-x).toFixed(2)+'px,0,0)';
     requestAnimationFrame(frame);
   }
-  area.addEventListener('mouseenter',function(){hover=true});
-  area.addEventListener('mouseleave',function(){hover=false});
+  /* 17.12.2026 (Osama): the mouse no longer slows the row; touch still does */
   // touch: slows like hover while a finger rests on the row, and for 2.5 s after
   var tT=0;area.addEventListener('touchstart',function(){hover=true;clearTimeout(tT)},{passive:true});
   area.addEventListener('touchend',function(){clearTimeout(tT);tT=setTimeout(function(){hover=false},2500)},{passive:true});
@@ -1893,7 +1946,7 @@ function startStream(cv){
   let apex=[0,0],key='',boxes=[];
   // page-space boxes of the skills, the sliders and the footer (re-read on every rebuild)
   /* 07.12.2026 (Osama: "move through all [sections] but go behind them so it doesn't hide them"): every heading, text block and card is a box */
-  const BOXSEL='.hero h1,.hero .cta,.hero .creds,.hero .glass,#about h2,#about p,#skills,.xp .sec-head,.xp-list,#work .sec-head,#work .filters,#work article.card,.vg-word,.vg-stage,#credentials .sec-head,.bookcase-wrap,.contact h2,.contact p,.contact .btn,.cert-marquee,.work-loop,footer';
+  const BOXSEL='.hero h1,.hero .cta,.hero .creds,.hero .glass,#about h2,#about p,#skills,#experience,#work .sec-head,#work .filters,#work article.card,.vg-word,.vg-stage,#credentials .sec-head,.bookcase-wrap,.contact h2,.contact p,.contact .btn,.cert-marquee,.work-loop,footer';
   const readBoxes=()=>{boxes=[...document.querySelectorAll(BOXSEL)].map(e=>{const r=e.getBoundingClientRect();return [r.left,r.top+scrollY,r.right,r.bottom+scrollY]}).filter(b=>b[2]>b[0]&&b[3]>b[1])};
   function build(){
     const W=innerWidth,H=innerHeight,m=W<760,max=Math.max(0,document.documentElement.scrollHeight-H),Hs=FIXED?H:max*K+H,k=W+'x'+H+'x'+Math.round(Hs);
@@ -1932,6 +1985,7 @@ function startStream(cv){
   }
   const heroEl=document.querySelector('.hero');let W=0,H=0,sp=scrollY*K,vel=0,flow=0,time=0,last=0,lastY=scrollY,skip=false;
   function size(){W=innerWidth;H=innerHeight;const pr=Math.min(devicePixelRatio||1,1);/* 25.11.2026: soft glowing lines, so 1x is enough; full-screen at 1.5x was the heaviest layer. 27.11.2026 (Osama: "remove the lagging"): 0.75x, the soft lines look the same and the GPU does ~45% less */R.setPixelRatio(pr);R.setSize(W,H,false);for(const o of all)o.material.uniforms.uPR.value=pr;build()}
+  let covered=false;
   function frame(now){
     const dt=Math.min(.05,(now-(last||now))/1000);last=now;
     if(!document.hidden){
@@ -1945,6 +1999,9 @@ function startStream(cv){
       for(const o of all){const M=o.material.uniforms.uM.value;for(let i=0;i<12;i++){const b=vis[i];if(b)M[i].set(b[0],b[1]-scrollY,b[2],b[3]-scrollY);else M[i].set(-9e3,-9e3,-9e3,-9e3)}}
       // while the page is not scrolling the stream only drifts slowly: draw every other frame (30 fps) to halve the GPU work
       const calm=!reduce&&vel<.03&&Math.abs(target-sp)<.5&&!scrolled;skip=calm&&!skip;
+      // 17.12.2026 (lag): while one box (the pinned Experience runway) covers the whole screen the stream is fully hidden behind it,
+      // so draw one last (empty) frame and then stop drawing until it shows again
+      const cov=vis.some(b=>b[1]-scrollY<=0&&b[3]-scrollY>=H&&b[0]<=0&&b[2]>=W);if(cov&&covered)skip=true;covered=cov;
       if(!skip||first)R.render(scene,cam);
       if(first){first=false;cv.classList.add('on');if(window.__streamPre){window.__streamPre();window.__streamPre=null}}
     }
