@@ -24,6 +24,9 @@
 <link rel="preload" href="assets/eb-garamond-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.classList.add('js');document.documentElement.dataset.theme='dark';/* 01.12.2026 (Osama): one view only; the light theme was removed */try{window.__osBar=function(){var c=document.documentElement.dataset.theme==='light'?'#FFFFFF':'#151517';document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=c})};__osBar()}catch(e){}</script>
 <script>/* always open at the top, even from a #section link or a reload */try{if('scrollRestoration' in history)history.scrollRestoration='manual';if(location.hash)history.replaceState(null,'',location.pathname+location.search);}catch(e){}</script>
+<script>/* 18.12.2026 (Osama's phone video: the landing jumps while scrolling): in-app browsers resize the whole page while their bar slides away, so svh/lvh
+   change every frame. Phones measure the height once (again only when the width changes, i.e. rotation): --h0 = height at open, --hM = never less than the screen */
+(function(){var d=document.documentElement,w=0,m=0;function s(){if(innerWidth!==w){w=innerWidth;m=0;d.style.setProperty('--h0',innerHeight+'px')}var n=Math.max(m,innerHeight,screen.height||0);if(n!==m){m=n;d.style.setProperty('--hM',m+'px')}}s();addEventListener('resize',s)})();</script>
 <script>/* back from the VeriGate site after a card scan (04.12.2026, Osama: "make the fade zooming out when i get back to verigate on the phone like on web"). Computers keep the page in memory and the pageshow handler below zooms back out; phones usually reload it, so the scan leaves a note and the reloaded page starts dark and zoomed in on the terminal, then plays the same zoom-out. */try{const r=JSON.parse(sessionStorage.getItem('vg-ret')||'null');sessionStorage.removeItem('vg-ret');const n=performance.getEntriesByType('navigation')[0];if(r&&Date.now()-r.t<1800000&&n&&n.type==='back_forward'){window.__vgRet=r;document.documentElement.classList.add('vg-leaving')}}catch(e){}</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script>
@@ -684,9 +687,7 @@ sup{line-height:0;position:relative;vertical-align:baseline;top:-.5em}
 /* Background stream v6 (19.11.2026): one live WebGL stream along the whole page, a parallax layer behind the content */
 main,footer{position:relative;z-index:1}
 .hero::before{display:none}
-.stream-gl,.stream-pre{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
-.stream-gl{opacity:0}.stream-gl.on{opacity:1}.stream-gl.fade{transition:opacity .5s ease}
-.stream-pre{will-change:transform}
+/* 18.12.2026 (Osama: "remove the stream from all the views"): the background stream (WebGL + 2D first frame) is gone */
 /* One typeface for all text, the same in both themes (21.11.2026) */
 body,body *:not(svg):not(svg *){font-family:"EB Garamond",Georgia,serif!important;font-variant-numeric:lining-nums}
 .about .fig{font-weight:600;color:var(--a1)}
@@ -1048,7 +1049,7 @@ a,button,summary,label,select,[role="button"]{touch-action:manipulation;-webkit-
 /* 17.12.2026 (Osama: "mobile view sizes are different from web, don't affect the web design at all"): phones only */
 @media (max-width:760px){
   /* landing: the name block sits in the middle of the space between the nav and the globe; the three certifications are equal centred columns */
-  .hero{align-items:flex-start;padding:calc(50svh - 200px) 0 24px}
+  .hero{align-items:flex-start;padding:calc(var(--h0,100svh)/2 - 200px) 0 24px;min-height:var(--h0,100svh)}
   .hero .creds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;width:100%}
   .hero .creds .cred{flex-direction:column;align-items:center;justify-content:flex-start;text-align:center!important;gap:4px;padding:0 4px!important}
   .hero .creds .cred+.cred{border-left:1px solid var(--line-2)}
@@ -1181,7 +1182,6 @@ a,button,summary,label,select,[role="button"]{touch-action:manipulation;-webkit-
 @keyframes cvBack{0%{background:#fff}22%{background:rgba(6,6,8,.86);opacity:1}85%{background:rgba(6,6,8,.86);opacity:1}100%{background:rgba(6,6,8,.86);opacity:0}}
 /* 17.12.2026 (Osama: "the experience section is too small, make the texts the same size as 'I'm an Industrial Engineer', then fit the scenes to that text"; "the contact section looks too bad"): phones only */
 @media (max-width:760px){
-  .stream-gl{bottom:auto;height:100lvh}
   /* 18.12.2026 (Osama: "a bit short, give it more space, fit the scenes to the right of the text, some space between text"): text on the left 60%, the scene beside it on the right */
   .xp-pin{padding:44px 0 56px}
   .xp-pin .sec-head{margin-bottom:14px}
@@ -1255,53 +1255,6 @@ function whenFont(cb){var t=performance.now(),done=false,go=function(){if(!done)
     if(ok||performance.now()-t>1600)go();else setTimeout(poll,40)})()}
 whenFont(function(){fit();requestAnimationFrame(function(){el.classList.add('go');requestAnimationFrame(function(){t0=performance.now();
   setTimeout(function(){d.classList.remove('intro-busy');pump()},450);setTimeout(check,1800)})})})})();</script>
-<canvas class="stream-pre" aria-hidden="true"></canvas>
-<script>
-/* Stream first frame (20.11.2026): drawn instantly with a plain 2D canvas, using the same maths, strands and seeds as the
-   live WebGL stream at its first frame. The live stream replaces it in the same frame it starts, so the stream is there the
-   moment the page opens. Until then it moves with the page, like the live stream (07.12.2026: locked 1:1).
-   With the opening screen up it is drawn just after the first paint instead (the screen covers it anyway). */
-(function(){var draw=function(){
-  var c=document.querySelector('.stream-pre'),g=c&&c.getContext('2d');if(!g||!window.WebGLRenderingContext){if(c)c.remove();return}
-  var W=innerWidth,H=innerHeight,m=W<760,pr=Math.min(devicePixelRatio||1,m?1.25:1.5),L=m?48:120,light=document.documentElement.dataset.theme==='light';
-  c.width=Math.round(W*pr);c.height=Math.round(H*pr);g.setTransform(pr,0,0,pr,0,0);
-  var P=[[W*1.12,-H*.08,50,1],[W*.8,H*.2,150,1],[W*(m?.42:.46),H*(m?.8:.72),22,1],[W*.7,H*.98,160,.95],[W*(m?.93:.87),H*1.25,140,.75],[W*(m?.8:.66),H*2.1,(m?90:130)+30,.2]];
-  function cr(a,b,c2,d,u){var u2=u*u,u3=u2*u;return .5*(2*b+(-a+c2)*u+(2*a-5*b+4*c2-d)*u2+(-a+3*b-3*c2+d)*u3)}
-  var S=[],Q=[P[0]].concat(P,[P[P.length-1]]),step=m?18:13;
-  for(var i=1;i<Q.length-2;i++){var n=Math.max(2,Math.ceil(Math.hypot(Q[i+1][0]-Q[i][0],Q[i+1][1]-Q[i][1])/step));
-    for(var k=0;k<n;k++){var u=k/n;S.push([cr(Q[i-1][0],Q[i][0],Q[i+1][0],Q[i+2][0],u),cr(Q[i-1][1],Q[i][1],Q[i+1][1],Q[i+2][1],u),Q[i][2]+(Q[i+1][2]-Q[i][2])*u,Q[i][3]+(Q[i+1][3]-Q[i][3])*u])}
-    if(S[S.length-1][1]>H*1.3)break}
-  var N=S.length,len=0,AS=[],NX=[],NY=[];
-  for(i=0;i<N;i++){var a=S[Math.max(0,i-1)],b=S[Math.min(N-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;
-    if(i)len+=Math.hypot(S[i][0]-S[i-1][0],S[i][1]-S[i-1][1]);AS[i]=len;NX[i]=-dy/l;NY[i]=dx/l}
-  function hex(h){return [parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)]}
-  var C1=hex(light?'#D2042D':'#E5D3B3'),HOT=hex(light?'#9C0020':'#FFF8EC'),ALT=hex(light?'#FF4D6D':'#F2E6D0');
-  function mix(x,y,t){return [x[0]+(y[0]-x[0])*t,x[1]+(y[1]-x[1])*t,x[2]+(y[2]-x[2])*t]}
-  function sm(e0,e1,x){var t=Math.max(0,Math.min(1,(x-e0)/(e1-e0)));return t*t*(3-2*t)}
-  g.globalCompositeOperation=light?'source-over':'lighter';g.lineCap='butt';g.lineJoin='round';var K2=light?.85:.33; // 2D strokes read brighter than the soft-edged GL strips
-  function pass(width,alpha,blur,glint){
-    for(var s2=0;s2<L;s2++){var j=s2/(L-1),sd=(Math.sin((s2+1)*12.9898)*43758.5453)%1;if(sd<0)sd+=1;
-      var core=1-Math.abs(j-.5)*2,col=mix(mix(C1,ALT,((sd*7.31)%1)>=.8?.55:0),HOT,Math.min(1,sm(.78,1,core)*.65)),base=(.09+.8*Math.pow(core,1.5))*alpha*.67*K2,
-        pts=[];
-      for(i=0;i<N;i++){var p=S[i],ph=AS[i]*.0017,o=p[2]*((j-.5)*Math.cos(ph)+.16*Math.sin(ph*1.3+j*6.2831+sd*3))+Math.sin(AS[i]*.011+j*9)*(2.5+(1-p[3])*5);
-        pts.push([p[0]+NX[i]*o,p[1]+NY[i]*o])}
-      for(i=0;i<N-1;i+=4){var e=Math.min(N-1,i+4),f=S[i][3],sh=.72+.28*Math.sin(AS[i]*.021+sd*19),gl=Math.pow(Math.max(0,Math.sin(AS[i]*.006+sd*6.2831)),22)*glint,
-          aa=(base*sh+gl*(.6+.8*f)*alpha*.67*K2)/(1+(1-f)*blur*.9),cc=gl>.02?mix(col,HOT,Math.min(1,gl)):col;
-        g.lineWidth=width*(1+(1-f)*blur);g.strokeStyle='rgba('+cc.map(Math.round).join(',')+','+Math.min(1,aa).toFixed(4)+')';
-        g.beginPath();g.moveTo(pts[i][0],pts[i][1]);for(var q=i+1;q<=e;q++)g.lineTo(pts[q][0],pts[q][1]);g.stroke()}
-    }
-  }
-  pass(14,light?.07:.1,1.6,.4);pass(1.9,light?.5:1,4,1);
-  // the soft bloom at the hook's apex
-  var ax=P[2][0],ay=P[2][1],r=(m?220:320)/2,ba=light?.16:.55,gr=g.createRadialGradient(ax,ay,0,ax,ay,r),
-    st=[[0,1,1],[.25,.335/.55,.5],[.5,.124/.55,0],[.75,.039/.55,0],[1,0,0]];
-  st.forEach(function(z){var cc=mix(C1,HOT,z[2]);gr.addColorStop(z[0],'rgba('+cc.map(Math.round).join(',')+','+(z[1]*ba).toFixed(3)+')')});
-  g.fillStyle=gr;g.fillRect(ax-r,ay-r,r*2,r*2);
-  
-  var mv=function(){c.style.transform='translate3d(0,'+(-scrollY).toFixed(1)+'px,0)'};addEventListener('scroll',mv,{passive:true});mv();
-  window.__streamPre=function(){removeEventListener('scroll',mv);c.remove()};/* 07.12.2026: locked to the page, like the live stream */
-};if(document.getElementById('intro'))requestAnimationFrame(function(){setTimeout(draw,0)});else draw()})();
-</script>
 <a class="skip" href="#main">Skip to content</a>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -2050,188 +2003,6 @@ if(mounts.length){
   },{threshold:.15,rootMargin:'0px 0px -6% 0px'});
   targets.forEach(function(t){io.observe(t)});
 })();
-</script>
-<script type="module">
-/* Background stream v6 (19.11.2026): one long stream of mint light laid along the whole page, studied from the motion of
-   Osama's reference (a bright hook in the hero, then a softer, out-of-focus band drifting down the sections). It is drawn
-   live with WebGL in a fixed canvas: the stream lives in its own "stream space" and travels at 60% of the scroll speed
-   (a parallax layer behind the page), eased by a fast spring so it glides. ~140 fine strands twist around one spine;
-   glints run along them, sparkles drift around them, and they go soft (thicker, dimmer) where the stream is out of focus. */
-import * as THREE from 'three';
-function startStream(cv){
-  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let R;try{R=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:innerWidth>=760,powerPreference:'high-performance'})}catch(e){cv.remove();return}
-  R.setClearColor(0x000000,0);
-  /* 07.12.2026 (Osama: "a large stream through all the website … when I scroll it doesn't move from its place, I move through it"):
-     LOCK = the stream is part of the page (scrolls 1:1 with the content, no glide). FIXED (a hook pinned to the screen) was tried and rejected. */
-  const scene=new THREE.Scene(),cam=new THREE.Camera(),FIXED=true,LOCK=true,/* 17.12.2026 (Osama, screen recording: "the streamline is still moving with the scroll"): FIXED, the stream stays still on screen while the page scrolls */K=FIXED?0:LOCK?1:.6;
-  const cr=(a,b,c,d,u)=>{const u2=u*u,u3=u2*u;return .5*(2*b+(-a+c)*u+(2*a-5*b+4*c-d)*u2+(-a+3*b-3*c+d)*u3)};
-  // control points [x, y, width, focus] in stream space (y in px from the top of the stream)
-  /* 17.12.2026 (Osama: "still in position, animates, and its path is on the right in the profile and skills section so it doesn't hide the skills"):
-     phones only; while the skills are on screen the still stream fades out, takes a path down the right edge and fades back in (it never slides) */
-  let RIGHT=false,fo=1;
-  function points(W,H,Hs,m){
-    if(FIXED&&m&&RIGHT)return [[W*1.12,-H*.08,50,1],[W*.95,H*.22,80,1],[W*.86,H*.55,22,1],[W*.95,H*.82,80,.95],[W*1.05,H*1.15,70,.75],[W*1.06,H*1.6,60,.6]];
-    const P=[[W*1.12,-H*.08,50,1],[W*.8,H*.2,150,1],[W*(m?.42:.46),H*(m?.8:.72),22,1],[W*.7,H*.98,160,.95],[W*(m?.93:.87),H*1.25,140,.75]];
-    /* 07.12.2026 (Osama: "standing still and animating, not moving with my scroll"): only the hook, fixed on screen; its tail leaves at the bottom */
-    if(FIXED){P.push([W*(m?.98:.95),H*1.6,120,.6]);return P}
-    const y0=H*1.25,y1=Hs-H*.75,n=Math.max(1,Math.round((y1-y0)/(H*.85)));
-    for(let i=1;i<n;i++){const odd=i%2;P.push([W*(odd?(m?.18:.24):(m?.86:.8)),y0+(y1-y0)*i/n,(m?110:170)+(odd?40:0),odd?.85:.9])}/* 07.12.2026: wide, bright sweeps across every section */
-    // the end: down the right side, then one low sweep out to the bottom-left under the contact text
-    P.push([W*(m?.92:.86),y1,m?110:160,.85],[W*(m?.9:.84),Hs-H*.4,m?110:160,.85],[W*.62,Hs-(m?170:190),m?90:130,.75],[W*.25,Hs-(m?140:150),m?70:110,.8],[-W*.2,Hs-(m?120:130),60,.8]);
-    return P;
-  }
-  function sample(pts,step){
-    const out=[],P=[pts[0],...pts,pts[pts.length-1]];
-    for(let i=1;i<P.length-2;i++){const n=Math.max(2,Math.ceil(Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1])/step));
-      for(let k=0;k<n;k++){const u=k/n;out.push([cr(P[i-1][0],P[i][0],P[i+1][0],P[i+2][0],u),cr(P[i-1][1],P[i][1],P[i+1][1],P[i+2][1],u),
-        P[i][2]+(P[i+1][2]-P[i][2])*u,P[i][3]+(P[i+1][3]-P[i][3])*u])}}
-    out.push(pts[pts.length-1].slice());return out;
-  }
-  const vert=`
-    attribute vec2 aP,aN;attribute float aW,aF,aS,aU,aSide,aJ,aSeed;
-    uniform vec2 uRes;uniform float uScroll,uTime,uThick,uBlur;
-    varying float vU,vJ,vSide,vF,vS,vSeed;
-    void main(){
-      float s=aJ-.5,ph=aS*.0017+uTime*.11;/* 01.12.2026: slower, calmer ripple */
-      float o=aW*(s*cos(ph)+.16*sin(ph*1.3+aJ*6.2831+aSeed*3.))+sin(aS*.011+aJ*9.+uTime*.32)*(2.+(1.-aF)*4.);
-      float th=uThick*(1.+(1.-aF)*uBlur);
-      vec2 p=aP+aN*(o+aSide*th*.5);p.y-=uScroll;
-      vU=aU;vJ=aJ;vSide=aSide;vF=aF;vS=aS;vSeed=aSeed;
-      gl_Position=vec4(p.x/uRes.x*2.-1.,1.-p.y/uRes.y*2.,0.,1.);
-    }`;
-  // the stream passes behind the sliders and the footer: it fades out inside their boxes (uM, screen px, soft edges)
-  const MASK=`uniform vec4 uM[12];uniform vec2 uK;uniform float uPR,uDim;uniform vec2 uRes;
-    float hide(){vec2 f=vec2(gl_FragCoord.x/uPR,uRes.y-gl_FragCoord.y/uPR);float h=0.;
-      for(int i=0;i<12;i++){vec4 r=uM[i];h=max(h,smoothstep(r.x-30.,r.x+4.,f.x)*smoothstep(r.z+30.,r.z-4.,f.x)*smoothstep(r.y-30.,r.y+4.,f.y)*smoothstep(r.w+30.,r.w-4.,f.y));}
-      /* 17.12.2026: fully hidden in the band uK (from where the Earth fades to the About title) */
-      return (1.-h*.82)*uDim*(1.-smoothstep(uK.x-40.,uK.x+20.,f.y)*smoothstep(uK.y+60.,uK.y,f.y));}`;/* 07.12.2026: behind content it carries on faintly (18%), so it reads as one stream passing behind */
-  const frag=MASK+`
-    uniform vec3 uColor,uHot,uAlt;uniform float uFlow,uAlpha,uLight,uBlur,uGlint;
-    varying float vU,vJ,vSide,vF,vS,vSeed;
-    void main(){
-      float core=1.-abs(vJ-.5)*2.;
-      float ends=smoothstep(0.,.025,vU)*smoothstep(1.,.975,vU);
-      float edge=1.-vSide*vSide;
-      float glint=pow(max(0.,sin(vS*.006-uFlow*1.8+vSeed*6.2831)),22.)*uGlint;
-      float shim=.72+.28*sin(vS*.021-uFlow*.9+vSeed*19.);
-      float a=((.09+.8*pow(core,1.5))*shim+glint*(.6+.8*vF))*ends*edge*uAlpha/(1.+(1.-vF)*uBlur*.9);
-      vec3 c=mix(uColor,uAlt,step(.8,fract(vSeed*7.31))*.55);
-      c=mix(c,uHot,clamp(smoothstep(.78,1.,core)*.65+glint,0.,1.));
-      a*=hide();gl_FragColor=uLight>.5?vec4(c,min(a,1.)):vec4(c*a,a);
-    }`;
-  const pvert=`
-    attribute vec2 aP;attribute float aSeed,aSize;uniform float uScroll,uTime,uPR;uniform vec2 uRes;varying float vA;
-    void main(){
-      vec2 p=aP+vec2(sin(uTime*.25+aSeed*40.),cos(uTime*.21+aSeed*27.))*9.;p.y-=uScroll;
-      vA=.25+.75*pow(.5+.5*sin(uTime*(.6+aSeed)+aSeed*60.),3.);
-      gl_PointSize=aSize*uPR;gl_Position=vec4(p.x/uRes.x*2.-1.,1.-p.y/uRes.y*2.,0.,1.);
-    }`;
-  const pfrag=MASK+`
-    uniform vec3 uHot;uniform float uAlpha,uLight;varying float vA;
-    void main(){float d=length(gl_PointCoord-.5);float a=smoothstep(.5,.05,d)*vA*uAlpha*hide();
-      gl_FragColor=uLight>.5?vec4(uHot,a):vec4(uHot*a,a);}`;
-  const U=(o)=>Object.assign({uRes:{value:new THREE.Vector2()},uScroll:{value:0},uTime:{value:0},uFlow:{value:0},uThick:{value:1.6},
-    uBlur:{value:4},uGlint:{value:1},uAlpha:{value:1},uLight:{value:0},uPR:{value:1},uDim:{value:1},uK:{value:new THREE.Vector2(-9e3,-9e3)},uM:{value:Array.from({length:12},()=>new THREE.Vector4(-9e3,-9e3,-9e3,-9e3))},
-    uColor:{value:new THREE.Color('#E5D3B3')},uHot:{value:new THREE.Color('#FFF8EC')},uAlt:{value:new THREE.Color('#F2E6D0')}},o);
-  const mat=(u,v,f)=>new THREE.ShaderMaterial({uniforms:u,vertexShader:v,fragmentShader:f,transparent:true,depthTest:false,depthWrite:false,blending:THREE.AdditiveBlending});
-  /* 01.12.2026 (Osama: the stream looked too faint): thicker strands and a wider, brighter glow */
-  const glow=new THREE.Mesh(new THREE.BufferGeometry(),mat(U({uThick:{value:22},uAlpha:{value:.16},uBlur:{value:1.4},uGlint:{value:.5}}),vert,frag));
-  const lines=new THREE.Mesh(new THREE.BufferGeometry(),mat(U({uThick:{value:3.0},uAlpha:{value:1.25}}),vert,frag));
-  const sparks=new THREE.Points(new THREE.BufferGeometry(),mat(U({uAlpha:{value:.9}}),pvert,pfrag));
-  // the soft bloom at the hook's apex: one big point with a radial falloff
-  // a real quad (points can be capped in size by the GPU, a quad is exact)
-  const bvert=`attribute vec2 aP,aC;uniform float uScroll,uSize;uniform vec2 uRes;varying vec2 vC;
-    void main(){vC=aC;vec2 p=aP+aC*uSize*.5;p.y-=uScroll;gl_Position=vec4(p.x/uRes.x*2.-1.,1.-p.y/uRes.y*2.,0.,1.);}`;
-  const bfrag=MASK+`uniform vec3 uHot,uColor;uniform float uAlpha,uLight;
-    varying vec2 vC;void main(){float d=length(vC);float a=(smoothstep(1.,0.,d)*.45+smoothstep(.45,0.,d)*.55)*uAlpha*hide();
-      vec3 c=mix(uColor,uHot,smoothstep(.5,0.,d));gl_FragColor=uLight>.5?vec4(c,a):vec4(c*a,a);}`;
-  const bloomG=new THREE.BufferGeometry();bloomG.setAttribute('position',new THREE.BufferAttribute(new Float32Array(12),3));bloomG.setAttribute('aP',new THREE.BufferAttribute(new Float32Array(8),2));
-  bloomG.setAttribute('aC',new THREE.BufferAttribute(new Float32Array([-1,-1,1,-1,1,1,-1,1]),2));bloomG.setIndex([0,1,2,0,2,3]);
-  const bloom=new THREE.Mesh(bloomG,mat(U({uAlpha:{value:.55},uSize:{value:320}}),bvert,bfrag));
-  const all=[glow,lines,sparks,bloom];all.forEach(o=>{o.frustumCulled=false;scene.add(o)});
-  let apex=[0,0],key='',boxes=[];
-  // page-space boxes of the skills, the sliders and the footer (re-read on every rebuild)
-  /* 07.12.2026 (Osama: "move through all [sections] but go behind them so it doesn't hide them"): every heading, text block and card is a box */
-  const BOXSEL='.hero h1,.hero .cta,.hero .creds,.hero .glass,#about h2,#skills,#experience,#work .sec-head,#work .filters,#work article.card,.vg-word,.vg-stage,#credentials .sec-head,.bookcase-wrap,.contact h2,.contact p,.contact .btn,.cert-marquee,.work-loop,footer';
-  const readBoxes=()=>{boxes=[...document.querySelectorAll(BOXSEL)].map(e=>{const r=e.getBoundingClientRect();return [r.left,r.top+scrollY,r.right,r.bottom+scrollY]}).filter(b=>b[2]>b[0]&&b[3]>b[1])};
-  function build(){
-    const W=innerWidth,H=vh(),m=W<760,max=Math.max(0,document.documentElement.scrollHeight-H),Hs=FIXED?H:max*K+H,k=W+'x'+H+'x'+Math.round(Hs)+(RIGHT?'r':'');
-    readBoxes();if(k===key)return;key=k;
-    const P=points(W,H,Hs,m),S=sample(P,m?18:13),n=S.length;apex=[P[2][0],P[2][1]];bloomG.attributes.aP.array.set([...apex,...apex,...apex,...apex]);bloomG.attributes.aP.needsUpdate=true;bloom.material.uniforms.uSize.value=m?220:320;
-    const aP=new Float32Array(n*4),aN=new Float32Array(n*4),aW=new Float32Array(n*2),aF=new Float32Array(n*2),aS=new Float32Array(n*2),aU=new Float32Array(n*2),aSide=new Float32Array(n*2),idx=[];
-    let len=0;
-    for(let i=0;i<n;i++){
-      const a=S[Math.max(0,i-1)],b=S[Math.min(n-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;
-      if(i)len+=Math.hypot(S[i][0]-S[i-1][0],S[i][1]-S[i-1][1]);
-      for(let sd=0;sd<2;sd++){const v=i*2+sd;aP[v*2]=S[i][0];aP[v*2+1]=S[i][1];aN[v*2]=-dy/l;aN[v*2+1]=dx/l;aW[v]=S[i][2];aF[v]=S[i][3];aS[v]=len;aSide[v]=sd?1:-1}
-      if(i<n-1){const b0=i*2;idx.push(b0,b0+1,b0+2,b0+1,b0+3,b0+2)}
-    }
-    for(let v=0;v<n*2;v++)aU[v]=aS[v]/len;
-    const L=m?44:110,aJ=/* 01.12.2026: 110 lines, thicker, for a fuller stream (84 in Nov 27) */new Float32Array(L),aSeed=new Float32Array(L);for(let i=0;i<L;i++){aJ[i]=i/(L-1);aSeed[i]=((Math.sin((i+1)*12.9898)*43758.5453)%1+1)%1}
-    const g=new THREE.InstancedBufferGeometry();
-    g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*2*3),3));
-    [['aP',aP,2],['aN',aN,2],['aW',aW,1],['aF',aF,1],['aS',aS,1],['aU',aU,1],['aSide',aSide,1]].forEach(([nm,arr,sz])=>g.setAttribute(nm,new THREE.BufferAttribute(arr,sz)));
-    g.setAttribute('aJ',new THREE.InstancedBufferAttribute(aJ,1));g.setAttribute('aSeed',new THREE.InstancedBufferAttribute(aSeed,1));
-    g.setIndex(idx);g.instanceCount=L;
-    // sparkles: scattered around the spine, denser where the stream is in focus
-    const NP=m?90:220,pp=new Float32Array(NP*2),ps=new Float32Array(NP),pz=new Float32Array(NP);let c=0;
-    while(c<NP){const s=S[Math.floor(Math.random()*n)];if(Math.random()>.25+.75*s[3])continue;
-      const i=S.indexOf(s),a=S[Math.max(0,i-1)],b=S[Math.min(n-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,o=(Math.random()-.5)*s[2]*1.6;
-      pp[c*2]=s[0]-dy/l*o;pp[c*2+1]=s[1]+dx/l*o;ps[c]=Math.random();pz[c]=(m?1.5:2)+Math.random()*Math.random()*(m?3:4.5);c++}
-    const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(NP*3),3));
-    pg.setAttribute('aP',new THREE.BufferAttribute(pp,2));pg.setAttribute('aSeed',new THREE.BufferAttribute(ps,1));pg.setAttribute('aSize',new THREE.BufferAttribute(pz,1));
-    glow.geometry.dispose();lines.geometry.dispose();sparks.geometry.dispose();
-    glow.geometry=g;lines.geometry=g;sparks.geometry=pg;
-  }
-  function theme(){
-    const L=document.documentElement.dataset.theme==='light';
-    for(const o of all){const u=o.material.uniforms;u.uLight.value=L?1:0;u.uColor.value.set(L?'#D2042D':'#E5D3B3');u.uHot.value.set(L?'#9C0020':'#FFF8EC');u.uAlt.value.set(L?'#FF4D6D':'#F2E6D0');
-      o.material.blending=L?THREE.NormalBlending:THREE.AdditiveBlending;o.material.needsUpdate=true}
-    glow.material.uniforms.uAlpha.value=L?.07:.09;lines.material.uniforms.uAlpha.value=L?.5:1;sparks.material.uniforms.uAlpha.value=L?.5:.9;bloom.material.uniforms.uAlpha.value=L?.16:.55;
-  }
-  const heroEl=document.querySelector('.hero'),aboutH=document.querySelector('#about h2');const lv=document.createElement('i');lv.style.cssText='position:fixed;top:0;left:0;width:0;height:100lvh;visibility:hidden;pointer-events:none';document.body.appendChild(lv);
-  const vh=()=>innerWidth<760?Math.max(innerHeight,lv.offsetHeight||0):innerHeight;/* 17.12.2026 (Osama: lag between the landing and the next section on phones): steady height */
-  const skillsEl=document.getElementById('skills');let W=0,H=0,PR=0,sp=scrollY*K,vel=0,flow=0,time=0,last=0,lastY=scrollY,skip=false;
-  function size(){const w=innerWidth,h=vh(),pr=Math.min(devicePixelRatio||1,innerWidth<760?.6:1);/* 17.12.2026 (Osama: lags on mobile): 0.6x on phones *//* 25.11.2026: soft glowing lines, so 1x is enough; full-screen at 1.5x was the heaviest layer. 27.11.2026 (Osama: "remove the lagging"): 0.75x, the soft lines look the same and the GPU does ~45% less */if(w!==W||h!==H||pr!==PR){W=w;H=h;PR=pr;R.setPixelRatio(pr);R.setSize(W,H,false);for(const o of all)o.material.uniforms.uPR.value=pr}build()}
-  let covered=false;
-  function frame(now){
-    const dt=Math.min(.05,(now-(last||now))/1000);last=now;
-    if(!document.hidden){
-      const target=scrollY*K;sp=reduce||LOCK?target:sp+(target-sp)*Math.min(1,dt*6);/* 01.12.2026: a softer glide behind the scroll */ // fast spring: the stream glides with the scroll
-      const dy=Math.abs(scrollY-lastY),scrolled=dy>0;lastY=scrollY;vel+=(Math.min(1,dy/30)-vel)*Math.min(1,dt*6);
-      if(!reduce){time+=dt;flow+=dt*(FIXED||LOCK?1:1+vel*4)}
-      /* 07.12.2026 (Osama: "yes, dim it"): full strength in the hero, dimmed to a third behind the text further down */
-      const hh=heroEl?heroEl.offsetHeight:H,dz=Math.max(0,Math.min(1,(scrollY-hh*.3)/(hh*.5))),dim=FIXED?1-.25*dz*dz*(3-2*dz):1/* 17.12.2026 (Osama: "the streamline almost disappeared"): below the hero it keeps 75% (was a third) */;
-      for(const o of all){const u=o.material.uniforms;u.uRes.value.set(W,H);u.uScroll.value=sp;u.uTime.value=time;u.uFlow.value=flow;u.uDim.value=dim}
-      // 17.12.2026 (Osama: the stream stays under the globe and comes back below "Profile and core skills"): hide it from the Earth's fade to that title
-      {const q=skillsEl.getBoundingClientRect(),want=W<760&&q.top<H*.75&&q.bottom>H*.3;
-       if(want!==RIGHT){fo=Math.max(0,fo-dt*5);if(fo===0){RIGHT=want;build()}}else fo=Math.min(1,fo+dt*4)}
-      for(const o of all)o.material.uniforms.uDim.value=dim*fo;
-      if(heroEl&&aboutH){const hb=heroEl.getBoundingClientRect().bottom,ab=aboutH.getBoundingClientRect().bottom;for(const o of all)o.material.uniforms.uK.value.set(hb-heroEl.offsetHeight*.12,ab)}
-      const vis=boxes.filter(b=>b[3]-scrollY>-60&&b[1]-scrollY<H+60).slice(0,12);
-      for(const o of all){const M=o.material.uniforms.uM.value;for(let i=0;i<12;i++){const b=vis[i];if(b)M[i].set(b[0],b[1]-scrollY,b[2],b[3]-scrollY);else M[i].set(-9e3,-9e3,-9e3,-9e3)}}
-      // while the page is not scrolling the stream only drifts slowly: draw every other frame (30 fps) to halve the GPU work
-      const calm=!reduce&&vel<.03&&Math.abs(target-sp)<.5&&!scrolled;skip=(calm||innerWidth<760)&&!skip;/* 17.12.2026: phones always draw at 30 fps */
-      // 17.12.2026 (lag): while one box (the pinned Experience runway) covers the whole screen the stream is fully hidden behind it,
-      // so draw one last (empty) frame and then stop drawing until it shows again
-      const cov=vis.some(b=>b[1]-scrollY<=0&&b[3]-scrollY>=H&&b[0]<=0&&b[2]>=W);if(cov&&covered)skip=true;covered=cov;
-      if(!skip||first)R.render(scene,cam);
-      if(first){first=false;cv.classList.add('on');if(window.__streamPre){window.__streamPre();window.__streamPre=null}}
-    }
-    requestAnimationFrame(frame);
-  }
-  size();theme();
-  let rt;const soon=()=>{clearTimeout(rt);rt=setTimeout(size,200)};
-  // the first frame is drawn already (2D, at page open): swap to the live stream in the same frame, no fade; otherwise fade in
-  let first=true;const go=()=>{if(!window.__streamPre)cv.classList.add('fade');requestAnimationFrame(frame)};
-  addEventListener('resize',soon);if('ResizeObserver' in window)new ResizeObserver(soon).observe(document.body);
-  new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-  (R.compileAsync?R.compileAsync(scene,cam).catch(()=>{}):Promise.resolve()).then(go);
-}
-// starts in the 3D queue right after the hero objects (priority 0.5: right after the hero bottle, before the device), then fades in
-if(window.WebGLRenderingContext){const cv=document.createElement('canvas');cv.className='stream-gl';cv.setAttribute('aria-hidden','true');cv.dataset.q3d='0.5';
-  document.body.insertBefore(cv,document.body.firstChild);(window.__q3d||((e,f)=>f(e)))(cv,startStream)}
 </script>
 <script>
 /* hero film: load and play only in the dark theme, after the page has painted; pause while off screen */
