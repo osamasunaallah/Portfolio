@@ -308,7 +308,7 @@ details.more .inner{color:var(--fg-soft);font-size:14.5px;display:grid;gap:8px;p
 /* 02.12.2026 (Osama: "the font looks bad; try a serif, maybe a thicker one"): the big word alone is set in DM Serif Display,
    a heavy display serif whose hairlines stay solid under the see-through outline; the page keeps EB Garamond */
 .vg-word .vw i{font-family:"DM Serif Display",Georgia,serif!important;font-weight:400!important}
-@media (max-width:560px){.vg-stage{height:min(128vw,600px)}.vg-big,.vg-word{bottom:24%}.vg-big{top:7%;bottom:31%;left:6%;right:6%}/* 17.12.2026 (Osama: "make the model view smaller, only on mobile"): was the full stage, the device ran off both edges */.rfid{bottom:3%;left:4px;width:132px}.rfid .rf-id{white-space:nowrap;font-size:10px;letter-spacing:.04em}.rf-hint{bottom:calc(3% + 132px / 1.586 + 10px);left:4px}}
+@media (max-width:560px){/* 19.12.2026 (Osama: "too much space" under the terminal): the 3D box is as tall as the model needs, the hint and card sit right under it */.vg-stage{height:calc(100vw / 1.25 + 132px)}.vg-big,.vg-word{top:0;bottom:auto;height:calc(100vw / 1.25)}.vg-big{left:0;right:0}/* then "make the verigate larger to fit the space": full width *//* 17.12.2026 (Osama: "make the model view smaller, only on mobile"): was the full stage, the device ran off both edges */.rfid{bottom:3%;left:4px;width:116px;padding:9px 11px;border-radius:10px}.rfid .rf-top{font-size:10px}.rfid .rf-top svg{width:14px;height:14px}.rfid .rf-chip{width:23px;height:17px}.rfid .rf-id{white-space:nowrap;font-size:9px;letter-spacing:.03em}.rf-hint{bottom:calc(3% + 116px / 1.586 + 10px);left:4px}}/* 19.12.2026 (Osama: "make a bit smaller"): card 132 -> 116 px on phones */
 
 /* about + skills */
 .about{display:grid;grid-template-columns:1fr 1fr;gap:48px}
@@ -1058,7 +1058,12 @@ a,button,summary,label,select,[role="button"]{touch-action:manipulation;-webkit-
   .sg .chips .chip{font-size:12px;padding:4px 9px}
   .sg h4{font-size:15px}
   /* projects: every thumbnail the same shape, text in one size */
-  .work.work-track>.card .card-media,.work.work-track>.card .card-media.device,.work.work-track>.card .card-media.live{aspect-ratio:16/11!important}
+  /* 19.12.2026 (Osama: "not all cards appear well and look too condensed"): taller thumbnails (was 16/11, the live preview rows were cut), tighter preview numbers, two rows */
+  .work.work-track>.card .card-media,.work.work-track>.card .card-media.device,.work.work-track>.card .card-media.live{aspect-ratio:4/3!important}
+  .work-track .md{padding:40px 10px 10px;gap:8px}.work-track .md-kpis{gap:5px}.work-track .md-kpi{padding:5px 6px}.work-track .md-kpi small{font-size:9.5px;white-space:nowrap;letter-spacing:0}.work-track .md-kpi b{font-size:16px;line-height:1.1}
+  .work-track .md-pipe{height:26px;margin:0 14px}.work-track .md-rows li{grid-template-columns:58px 1fr auto;padding:4px 8px}.work-track .md-rows li:nth-child(3){display:none}
+  /* the education card fades in at once (it waited 0.38 s for its light sweep, then took 1.1 s) */
+  .fx .edu.fx-line.fx-go{transition-delay:0s;transition-duration:.45s}
   .work.work-track>.card .card-media .tag{font-size:11px;padding:4px 8px;left:10px;top:10px}
   .work.work-track>.card h3{font-size:18px!important;line-height:1.15}
   .work.work-track>.card p{font-size:13.5px!important;line-height:1.45}
@@ -1776,7 +1781,7 @@ if(mounts.length){
 }
 </script>
 <script type="module" src="assets/hydracap3d.js?v=11"></script>
-<script type="module" src="assets/verigate-big.js?v=8"></script>
+<script type="module" src="assets/verigate-big.js?v=9"></script>
 <script>
 /* live mini dashboards in the supply-chain cards. Placeholder data only. */
 (() => {
