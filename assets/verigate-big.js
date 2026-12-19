@@ -128,7 +128,9 @@ function start(host){
   (R.compileAsync ? R.compileAsync(S, cam).catch(() => {}) : Promise.resolve()).then(() => { pose(1, 0); R.render(S, cam); host.classList.add('ready'); });
 
   const size = () => { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
-    R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
+    // 19.12.2026 (Osama: "the bottom left part is not appearing", phones): in a narrow box keep the side-to-side view wide enough for the whole base
+    const a = w / h, K = 1.15; cam.fov = a < K ? 2 * THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(13)) * K / a)) : 26;
+    R.setSize(w, h, false); cam.aspect = a; cam.updateProjectionMatrix();
     halfW = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * cam.position.z * cam.aspect; };
   new ResizeObserver(size).observe(host); size();
 
