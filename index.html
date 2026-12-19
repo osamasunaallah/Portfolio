@@ -606,7 +606,7 @@ sup{line-height:0;position:relative;vertical-align:baseline;top:-.5em}
 .xp-role .xp-co,.xp-role .xp-title,.xp-role small{text-shadow:0 1px 14px rgba(3,11,29,.85),0 0 2px rgba(3,11,29,.6)}
 @media (min-width:761px){.xp-when{padding:28px 0}.xp-role{padding:20px 0}.xp-dot{top:54px}.xp-row:first-child .xp-line{top:54px}.xp-row:last-child .xp-line{height:54px}}
 .xp-bg iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transform:scale(1.06);transition:opacity 1.1s var(--ease),transform 1.8s var(--ease)}
-.xp-bg iframe.on{opacity:1;transform:none}
+.xp-bg iframe.on.ld{opacity:1;transform:none}/* 19.12.2026 (Osama: "the first scene shows a white screen then the tower"): a frame shows only once its page has loaded; an empty frame paints white */
 /* 17.12.2026 (Osama: "make the lines between experiences shorter so they are not over the backgrounds"): the divider fades out before the scene */
 .xp-row+.xp-row .xp-role{border-image:linear-gradient(90deg,var(--line) 0,var(--line) 30%,transparent 62%) 1}
 @media (prefers-reduced-motion:reduce){.xp-bg iframe{transition:none;transform:none}}
@@ -1854,7 +1854,8 @@ if(mounts.length){
   // 17.12.2026: the Experience background scenes; only the lit role's scene plays, and only while the section is near the screen
   var xs=document.getElementById('experience'),xPin=xs.querySelector('.xp-pin'),xf=[].slice.call(xs.querySelectorAll('.xp-bg iframe')),xOn=0,xNear=false;
   function xSync(){xf.forEach(function(f,i){try{f.contentWindow.postMessage(xNear&&i===xOn?'play':'pause','*')}catch(e){}})}
-  xf.forEach(function(f){f.addEventListener('load',xSync)});
+  function xLd(f){try{if(/riyadh\//.test(f.contentWindow.location.href)&&f.contentDocument.readyState==='complete')f.classList.add('ld')}catch(e){}}
+  xf.forEach(function(f){xLd(f);f.addEventListener('load',function(){xLd(f);xSync()})});
   if('IntersectionObserver' in window)new IntersectionObserver(function(es){xNear=es[0].isIntersecting;xSync()},{rootMargin:'100px 0px'}).observe(xs);
   var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,ticking=false;
   // read every box first, then write (no read-write-read layout thrash), and only while the timeline is near the screen
@@ -2018,9 +2019,9 @@ if(mounts.length){
   var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   function dark(){return document.documentElement.dataset.theme!=='light'}
   function sync(){if(!dark()){v.pause();return}
-    if(!loaded){loaded=true;v.src=v.dataset.src;v.addEventListener('playing',function(){v.classList.add('on')},{once:true});v.addEventListener('loadeddata',function(){if(reduce)v.classList.add('on')},{once:true})}
+    if(!loaded){loaded=true;v.src=v.dataset.src;v.addEventListener('playing',function(){v.classList.add('on')},{once:true});setTimeout(function(){v.classList.add('on')},4000);/* 19.12.2026 (Osama: the hero once did not appear until a refresh): if autoplay is blocked, the poster still shows */v.addEventListener('loadeddata',function(){if(reduce)v.classList.add('on')},{once:true})}
     if(reduce){v.pause();return}
-    if(vis&&!document.hidden){var p=v.play();if(p&&p.catch)p.catch(function(){})}else v.pause()}
+    if(vis&&!document.hidden){var p=v.play();if(p&&p.catch)p.catch(function(e){if(e&&e.name==='NotAllowedError')v.classList.add('on')})}else v.pause()}
   if('IntersectionObserver' in window)new IntersectionObserver(function(e){vis=e[0].isIntersecting;if(loaded||vis)sync()}).observe(v.parentNode);
   document.addEventListener('visibilitychange',sync);
   new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
