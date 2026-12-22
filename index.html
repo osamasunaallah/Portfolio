@@ -687,7 +687,18 @@ sup{line-height:0;position:relative;vertical-align:baseline;top:-.5em}
 @media (max-width:860px){.work.work-track>.card{flex-basis:80vw}}
 /* 22.12.2026 (Osama: "give the projects more space", web view only): the moving row runs the full width of the window; phones and the filtered views keep the page column */
 @media (min-width:761px){.work-loop:not(.static){width:100vw;margin-left:calc(50% - 50vw);-webkit-mask:linear-gradient(90deg,transparent,#000 2% 98%,transparent);mask:linear-gradient(90deg,transparent,#000 2% 98%,transparent)}}
-@media (prefers-reduced-motion: reduce){.work-loop,.work-loop.native{overflow-x:auto;-webkit-mask:none;mask:none}}
+@media (prefers-reduced-motion: reduce){.work-loop{overflow-x:auto;-webkit-mask:none;mask:none}}
+/* 22.12.2026 (Osama: "the projects cards move in a circular 3d movement"): the row is a ring. Every card sits in the same grid cell and the
+   script places it on the circle; the eye is above the ring, so the cards at the back show over the front ones */
+.work-loop.ring{padding:64px 0 30px;margin-top:-30px}
+.work-loop.ring .work.work-track{display:grid;grid-template-columns:100%;width:100%;padding:0;will-change:auto;transform-style:preserve-3d;perspective-origin:50% -12%;pointer-events:none}/* its own plane lies in front of the cards and would take their clicks */
+.work-loop.ring .work.work-track>.card{grid-area:1/1;justify-self:center;pointer-events:auto;width:min(640px,56vw);will-change:transform;transition:opacity .8s var(--ease),border-color .4s,box-shadow .4s}
+.ring-dim{position:absolute;inset:0;z-index:4;border-radius:inherit;background:var(--bg);opacity:0;pointer-events:none}
+.work-loop:not(.ring) .ring-dim{display:none}
+@media (max-width:860px){.work-loop.ring .work.work-track>.card{width:80vw}}
+@media (max-width:760px){.work-loop.ring{padding:34px 0 16px;margin-top:-18px}.work-loop.ring .work.work-track>.card{width:68vw}}
+/* the sides of the ring fade into the dark (Osama 22.12.2026) */
+@media (min-width:761px){.work-loop.ring{--m:linear-gradient(90deg,transparent var(--edge,0px),#000 calc(var(--edge,0px) + 15%),#000 calc(85% - var(--edge,0px)),transparent calc(100% - var(--edge,0px)));-webkit-mask:var(--m);mask:var(--m)}}
 /* Background stream v6 (19.11.2026): one live WebGL stream along the whole page, a parallax layer behind the content */
 main,footer{position:relative;z-index:1}
 .hero::before{display:none}
@@ -769,10 +780,7 @@ p{text-wrap:pretty}
 .hero .bottle3d.ready::before,.hero .dev3d.ready::before{opacity:0}
 .hero .bottle3d canvas,.hero .dev3d canvas{position:relative;z-index:1}
 @media (max-width:900px){.nav-right{order:2}}
-/* mobile: native swipe row for the projects; normal section spacing (19.11.2026) */
-.work-loop.native{overflow:hidden;touch-action:pan-y;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.work-loop.native::-webkit-scrollbar{display:none}
-.work-loop.native .work.work-track{transform:none!important;will-change:auto;touch-action:auto}
+/* mobile: normal section spacing (19.11.2026) */
 @media (max-width:760px){.sec{padding:52px 0}.contact{padding:52px 0 48px}.hero{padding:104px 0 36px}.sec-head{margin-bottom:28px}}
 /* phone fit (04.12.2026, Osama: "a lot of space between some sections, like after skills; focus on the alignment and fit of the
    mobile view"): about 68px between sections instead of ~105, a tighter About stack, and the two header buttons side by side */
@@ -1891,53 +1899,58 @@ if(mounts.length){
   function onScroll(){if(!ticking){ticking=true;requestAnimationFrame(update)}}
   addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);update();
 })();
-/* Projects: endless slider (19.11.2026 v2). It drifts left continuously, slower than the certificates.
-   No clones: the card that leaves on the left moves to the end of the row, so the 3D scenes and links stay live. */
+/* Projects: a 3D ring that turns by itself (22.12.2026; an endless slider before). No clones, so the 3D scenes and links stay live. */
 (function(){
   var track=document.getElementById('workGrid');if(!track)return;
   var area=document.createElement('div');area.className='work-loop';track.parentNode.insertBefore(area,track);area.appendChild(track);track.classList.add('work-track');
   var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // arrows removed (19.11.2026); drag and swipe removed (21.11.2026): the row only drifts, like the certificates
-  var GAP=22,x=0,last=0,tw=null,hover=false,inView=true,still=false,order=[].slice.call(track.children),k=1;
-  function speed(){return innerWidth<700?50:120} // 04.12.2026: phones 50 px/s (was 90), easier to read // px per second (certificates move at about 33); eases to 40% while a finger rests on it (touch), never stops
-  var G=null,W=new WeakMap();addEventListener('resize',function(){G=null;W=new WeakMap()});
-  function gap(){return G==null?(G=parseFloat(getComputedStyle(track).columnGap)||GAP):G}
-  function cw(c){var w=W.get(c);if(w==null){w=c.offsetWidth;W.set(c,w)}return w}
-  function vis(){return [].filter.call(track.children,function(c){return !c.classList.contains('hide')})}
-  function wrap(){
-    var g=gap(),f;
-    while((f=track.firstElementChild)){ if(f.classList.contains('hide')){track.appendChild(f);if(!vis().length)break;continue}
-      var w=cw(f)+g; if(x<w)break; x-=w; track.appendChild(f); }
-    while(x<0){ var l=track.lastElementChild; if(!l)break; track.insertBefore(l,track.firstElementChild); if(!l.classList.contains('hide'))x+=cw(l)+g; }
+  // no arrows, drag or swipe (Osama 19.11 and 21.11.2026): it turns by itself
+  // 22.12.2026 (Osama): the cards go round a 3D ring; the front one lingers, and it never fully stops
+  var cards=[].slice.call(track.children),N=cards.length,STEP=2*Math.PI/N,CYCLE=3.2,LINGER=.8; // seconds per card; 0 = even speed, 1 = full stop at the front
+  var u=0,last=0,k=1,tw=null,slow=false,held=false,inView=true,still=false,geo=null;
+  var dims=cards.map(function(c){var d=document.createElement('i');d.className='ring-dim';d.setAttribute('aria-hidden','true');c.appendChild(d);return d});
+  if(!reduce)area.classList.add('ring');
+  addEventListener('resize',function(){geo=null});
+  // wide enough that two neighbours never cut through each other as they swap places
+  function measure(){var w=cards[0].offsetWidth,rx=Math.max(w*1.12,area.clientWidth*.43);track.style.perspective=Math.round(w*2.5)+'px';
+    area.style.setProperty('--edge',Math.max(0,Math.round(area.clientWidth/2-rx*.96))+'px'); // where the ring ends on screen: the side fade starts there
+    return geo={rx:rx,rz:rx*.62}}
+  function place(){
+    var g=geo||measure(),pos=u-LINGER*Math.sin(2*Math.PI*u)/(2*Math.PI);
+    cards.forEach(function(c,i){
+      var a=(i-pos)*STEP,s=Math.sin(a),f=Math.cos(a);
+      c.style.transform='translate3d('+(s*g.rx).toFixed(2)+'px,0,'+((f-1)*g.rz).toFixed(2)+'px) rotateY('+(s*30).toFixed(2)+'deg)';
+      dims[i].style.opacity=((1-f)*.36).toFixed(3);
+      c.style.pointerEvents=f>.3?'':'none';
+    });
   }
-  // phones and tablets: a native swipe row (one huge moving layer with 3D inside can come out blank on mobile browsers)
-  var native=matchMedia('(max-width:860px),(pointer:coarse)').matches;
-  if(native)area.classList.add('native'); // moved by script only: no swipe (Osama 21.11.2026)
-  function paused(){return reduce||still||!inView||document.hidden}
-  function ease(p){return 1-Math.pow(1-p,3)}
+  function toFront(i){var d=((i-u)%N+N)%N;if(d>N/2)d-=N;tw={a:u,b:Math.round(u+d),t0:performance.now(),d:700}}
   function frame(t){
-    var dt=Math.min(250,t-(last||t));last=t;
-    k+=((hover?.4:1)-k)*Math.min(1,dt/220); // smooth slow-down on hover, never a full stop
-    if(still){requestAnimationFrame(frame);return}
-    var x0=x;
-    if(tw){var p=Math.min(1,(t-tw.t0)/tw.d);x=tw.a+(tw.b-tw.a)*ease(p);if(p>=1)tw=null}
-    else if(!paused())x+=speed()*k*dt/1000;
-    if(x===x0){requestAnimationFrame(frame);return}
-    wrap();if(native)area.scrollLeft=x;
-    else track.style.transform='translate3d('+(-x).toFixed(2)+'px,0,0)';
-    requestAnimationFrame(frame);
+    var dt=Math.min(250,t-(last||t));last=t;requestAnimationFrame(frame);
+    if(still||!inView||document.hidden)return;
+    k+=((slow?.4:1)-k)*Math.min(1,dt/220);
+    if(tw){var p=Math.min(1,(t-tw.t0)/tw.d);p=Math.max(0,p);u=tw.a+(tw.b-tw.a)*(1-Math.pow(1-p,3));if(p>=1)tw=null}
+    else if(!held)u+=k*dt/1000/CYCLE;
+    place();
   }
-  /* 17.12.2026 (Osama): the mouse no longer slows the row; touch still does */
-  // touch: slows like hover while a finger rests on the row, and for 2.5 s after
-  var tT=0;area.addEventListener('touchstart',function(){hover=true;clearTimeout(tT)},{passive:true});
-  area.addEventListener('touchend',function(){clearTimeout(tT);tT=setTimeout(function(){hover=false},2500)},{passive:true});
+  // a click on a card at the side brings it to the front (its link still opens); the keyboard does the same and holds it there
+  cards.forEach(function(c,i){
+    c.addEventListener('click',function(e){if(!still&&!reduce&&!e.target.closest('a,button,summary'))toFront(i)});
+    c.addEventListener('focusin',function(e){if(!still&&!reduce&&e.target.matches(':focus-visible')){held=true;toFront(i)}});
+    c.addEventListener('focusout',function(){held=false});
+  });
+  // touch: slows while a finger rests on the ring, and for 2.5 s after
+  var tT=0;area.addEventListener('touchstart',function(){slow=true;clearTimeout(tT)},{passive:true});
+  area.addEventListener('touchend',function(){clearTimeout(tT);tT=setTimeout(function(){slow=false},2500)},{passive:true});
   document.addEventListener('visibilitychange',function(){last=0});
   if('IntersectionObserver' in window)new IntersectionObserver(function(es){inView=es[0].isIntersecting;last=0},{rootMargin:'100px'}).observe(area);
-  // filters: "All" keeps the endless slider; a category shows its projects side by side, standing still, in the original order
+  // filters: "All" is the ring; a category shows its projects side by side, standing still
   [].forEach.call(document.querySelectorAll('.filter'),function(f){f.addEventListener('click',function(){
-    still=f.dataset.f!=='all';x=0;tw=null;W=new WeakMap();
-    order.forEach(function(c){track.appendChild(c)});
-    area.classList.toggle('static',still);track.style.transform=still?'none':'translate3d(0,0,0)';
+    still=f.dataset.f!=='all';u=0;tw=null;geo=null;
+    area.classList.toggle('static',still);
+    if(reduce)return;
+    area.classList.toggle('ring',!still);
+    if(still){track.style.perspective='';cards.forEach(function(c){c.style.transform='';c.style.pointerEvents=''})}else place();
   })});
   // reveal the cards as soon as the row is on screen. The page-wide reveal watched the extra-wide track,
   // which some phone browsers (notably Safari) never report as visible enough, so the cards stayed hidden.
@@ -1947,7 +1960,7 @@ if(mounts.length){
   function chk(){var r=area.getBoundingClientRect();if(r.top<innerHeight*.92&&r.bottom>0){reveal();removeEventListener('scroll',chk)}}
   addEventListener('scroll',chk,{passive:true});chk();
   var rt=setInterval(function(){if(track.classList.contains('in')){clearInterval(rt);return}chk()},500);
-  requestAnimationFrame(frame);
+  if(!reduce){place();requestAnimationFrame(frame)}
 })();
 </script>
 <script>
