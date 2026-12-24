@@ -661,23 +661,25 @@ sup{line-height:0;position:relative;vertical-align:baseline;top:-.5em}
 :root[data-theme="dark"] .card-foot .link{background:linear-gradient(135deg,var(--mint),var(--mint-2));color:var(--on-sig);box-shadow:0 10px 24px -12px rgba(var(--sig),.75)}
 @media (hover:hover) and (pointer:fine){:root[data-theme="dark"] .card-foot .link:hover{box-shadow:0 14px 30px -12px rgba(var(--sig),.9)}}
 :root[data-theme="dark"] .card-foot .link[href^="#"]{background:transparent;color:var(--mint);border-color:rgba(var(--sig),.55);box-shadow:none}
-.work-loop.static{-webkit-mask:none;mask:none;overflow:visible}
-.work-loop.static .work.work-track{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:auto;transform:none!important}
+.work-loop.static{overflow:visible}
+.work-loop.static .work.work-track{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:auto}
 .work-loop.static .work.work-track>.card{flex:none;width:auto}
 @media (max-width:860px){.work-loop.static .work.work-track{grid-template-columns:1fr}}
 /* Projects: endless slider (19.11.2026 v2) */
 .work-loop{position:relative;overflow:hidden;padding:8px 0 4px;margin:-8px 0 0;
   -webkit-mask:linear-gradient(90deg,transparent,#000 4% 96%,transparent);mask:linear-gradient(90deg,transparent,#000 4% 96%,transparent)}
-.work.work-track{display:flex;gap:22px;width:max-content;will-change:transform;touch-action:pan-y;padding-bottom:14px}
+.work.work-track{display:flex;gap:22px;width:max-content;touch-action:pan-y;padding-bottom:14px}
+.work.work-track>.card{transform-style:flat;transition:opacity .6s var(--ease),border-color .25s,box-shadow .25s}.work-loop:not(.static) .work.work-track>.card{will-change:transform}
 .work.work-track>.card{flex:0 0 min(640px,56vw);grid-column:auto}/* 17.12.2026: was min(780px,68vw) */
 .work.work-track>.card.hide{display:none}
 @media (max-width:860px){.work.work-track>.card{flex-basis:80vw}}
 /* 22.12.2026 (Osama: less space at the sides, a black fade on both, cards sized for each view): the row runs the full width of the window.
    Web: two to three cards on screen. Phones: one card, centred, with the edges of its neighbours in the fade. The filtered views keep the page column */
-.work-loop:not(.static){width:100vw;margin-left:calc(50% - 50vw);--fade:9%;-webkit-mask:linear-gradient(90deg,transparent,#000 var(--fade) calc(100% - var(--fade)),transparent);mask:linear-gradient(90deg,transparent,#000 var(--fade) calc(100% - var(--fade)),transparent)}
+.work-loop:not(.static){width:100vw;margin-left:calc(50% - 50vw);--fade:9%}
+/* the black fade lies over the row (a mask had to be recalculated on every frame) */
+.work-loop:not(.static)::before,.work-loop:not(.static)::after{content:"";position:absolute;z-index:2;top:0;bottom:0;left:0;width:var(--fade);background:linear-gradient(90deg,var(--bg),transparent);pointer-events:none}.work-loop:not(.static)::after{left:auto;right:0;transform:scaleX(-1)}
 @media (min-width:761px){.work.work-track>.card{flex-basis:clamp(480px,40vw,700px)}}
 @media (max-width:760px){.work-loop:not(.static){--fade:7%}.work.work-track{gap:12px}}
-@media (prefers-reduced-motion: reduce){.work-loop:not(.static){-webkit-mask:none;mask:none}}
 /* Background stream v6 (19.11.2026): one live WebGL stream along the whole page, a parallax layer behind the content */
 main,footer{position:relative;z-index:1}
 .hero::before{display:none}
@@ -707,6 +709,7 @@ body *:not(svg):not(svg *):not(:is(h1,h2,h3,h1 *,h2 *,h3 *,.xp-big,.sf-mono,.vg-
 .btn.glow-run::before{inset:-4px;z-index:-2;filter:blur(10px);opacity:.7;
   background:conic-gradient(from var(--ba),transparent 0deg 200deg,rgba(91,140,255,.95) 265deg,#E5D3B3 315deg,transparent 360deg)}
 @keyframes baSpin{to{--ba:360deg}}
+.nap,.nap::before,.nap::after{animation-play-state:paused!important}/* effects rest while they are off screen (24.12.2026) */
 /* type scale (01.12.2026, Osama: "texts too small, especially the header; not all the same size"): each role has its own size */
 .hero h1{font-size:clamp(56px,7.1vw,104px)!important;line-height:.94}
 /* 02.12.2026 (Osama: "the name is too close to the projects; the content should sit exactly in the middle"):
@@ -753,9 +756,6 @@ p{text-wrap:pretty}
 
 @media (max-width:900px){.nav-right{order:2}}
 /* mobile: native swipe row for the projects; normal section spacing (19.11.2026) */
-.work-loop.native{overflow:hidden;touch-action:pan-y;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.work-loop.native::-webkit-scrollbar{display:none}
-.work-loop.native .work.work-track{transform:none!important;will-change:auto;touch-action:auto}
 @media (max-width:760px){.sec{padding:52px 0}.contact{padding:52px 0 48px}.hero{padding:104px 0 36px}.sec-head{margin-bottom:28px}}
 /* phone fit (04.12.2026, Osama: "a lot of space between some sections, like after skills; focus on the alignment and fit of the
    mobile view"): about 68px between sections instead of ~105, a tighter About stack, and the two header buttons side by side */
@@ -1357,7 +1357,7 @@ whenFont(function(){fit();requestAnimationFrame(function(){el.classList.add('go'
     </div>
     <div class="work rv-st" id="workGrid">
       <article class="card" data-cat="pd">
-        <div class="card-media"><span class="tag">Website, 3D</span><video class="card-film" src="assets/proj-barbershop.mp4" poster="assets/proj-barbershop.webp" width="1200" height="626" autoplay muted loop playsinline preload="metadata" aria-label="3D animation: the camera moves from the street through a barbershop's glass door, past three chairs that light up in turn, to the reception desk"></video></div>
+        <div class="card-media"><span class="tag">Website, 3D</span><video class="card-film" src="assets/proj-barbershop.mp4?v=2" poster="assets/proj-barbershop.webp" width="1200" height="626" muted loop playsinline preload="none" aria-label="3D animation: the camera moves from the street through a barbershop's glass door, past three chairs that light up in turn, to the reception desk"></video></div>
         <div class="card-body">
           <h3>Barbershop Booking</h3>
           <p>Walk through a 3D barbershop, then book a barber, time and service in Arabic or English. The owner gets a dashboard for bookings, attendance and prices.</p>
@@ -1365,7 +1365,7 @@ whenFont(function(){fit();requestAnimationFrame(function(){el.classList.add('go'
         </div>
       </article>
       <article class="card" data-cat="sc">
-        <div class="card-media"><span class="tag">Simulation, 3D</span><video class="card-film" src="assets/proj-panel-planner.mp4" poster="assets/proj-panel-planner.webp" width="1200" height="626" autoplay muted loop playsinline preload="metadata" aria-label="3D animation: an electrical panel is wired, moves to the busbar station, and two workers walk in to take their places"></video></div>
+        <div class="card-media"><span class="tag">Simulation, 3D</span><video class="card-film" src="assets/proj-panel-planner.mp4?v=2" poster="assets/proj-panel-planner.webp" width="1200" height="626" muted loop playsinline preload="none" aria-label="3D animation: an electrical panel is wired, moves to the busbar station, and two workers walk in to take their places"></video></div>
         <div class="card-body">
           <h3>Panel Manpower Planner</h3>
           <p>Finite-capacity scheduling for an electrical panel line. Enter an order and the crew; it simulates the line and returns working days with a margin, weekly capacity and the bottleneck station.</p>
@@ -1373,7 +1373,7 @@ whenFont(function(){fit();requestAnimationFrame(function(){el.classList.add('go'
         </div>
       </article>
       <article class="card" data-cat="sc">
-        <div class="card-media"><span class="tag">AI agents, 3D</span><video class="card-film" src="assets/proj-supply-chain-office.mp4" poster="assets/proj-supply-chain-office.webp" width="1200" height="626" autoplay muted loop playsinline preload="metadata" aria-label="3D animation: Osama at his executive desk, typing at a curved monitor, with his nameplate in front"></video></div>
+        <div class="card-media"><span class="tag">AI agents, 3D</span><video class="card-film" src="assets/proj-supply-chain-office.mp4?v=2" poster="assets/proj-supply-chain-office.webp" width="1200" height="626" muted loop playsinline preload="none" aria-label="3D animation: Osama at his executive desk, typing at a curved monitor, with his nameplate in front"></video></div>
         <div class="card-body">
           <h3>Supply Chain Office</h3>
           <p>Five AI colleagues that sort my inbox, file documents, update the trackers, audit orders and prepare reports. Walk through the office in 3D; nothing leaves without my approval.</p>
@@ -1426,7 +1426,7 @@ whenFont(function(){fit();requestAnimationFrame(function(){el.classList.add('go'
         </div>
       </article>
       <article class="card" data-cat="pd">
-        <div class="card-media"><span class="tag">IoT, 3D</span><video class="card-film" src="assets/proj-verigate.mp4" poster="assets/proj-verigate.webp" width="1200" height="626" autoplay muted loop playsinline preload="metadata" aria-label="3D animation: the VeriGate terminal turns on a round stand, a driver's card taps it, and the screen changes from red to blue to green, access approved"></video></div>
+        <div class="card-media"><span class="tag">IoT, 3D</span><video class="card-film" src="assets/proj-verigate.mp4?v=2" poster="assets/proj-verigate.webp" width="1200" height="626" muted loop playsinline preload="none" aria-label="3D animation: the VeriGate terminal turns on a round stand, a driver's card taps it, and the screen changes from red to blue to green, access approved"></video></div>
         <div class="card-body">
           <h3>VeriGate</h3>
           <p>An IoT receiving device that verifies driver identity and shipment data at the gate with RFID, cutting manual entry and waiting time.</p>
@@ -1437,7 +1437,7 @@ whenFont(function(){fit();requestAnimationFrame(function(){el.classList.add('go'
         </div>
       </article>
       <article class="card" data-cat="pd">
-        <div class="card-media"><span class="tag">Product, 3D</span><video class="card-film" src="assets/proj-hydracap.mp4" poster="assets/proj-hydracap.webp" width="1200" height="626" autoplay muted loop playsinline preload="metadata" aria-label="3D animation: the two HydraCap bottles turn on a round stand while their medication compartments close and open again"></video></div>
+        <div class="card-media"><span class="tag">Product, 3D</span><video class="card-film" src="assets/proj-hydracap.mp4?v=2" poster="assets/proj-hydracap.webp" width="1200" height="626" muted loop playsinline preload="none" aria-label="3D animation: the two HydraCap bottles turn on a round stand while their medication compartments close and open again"></video></div>
         <div class="card-body">
           <h3>HydraCap</h3>
           <p>A bottle cap with an integrated medication compartment that makes carrying daily medication simpler.</p>
@@ -1685,11 +1685,12 @@ document.getElementById('lbClose').addEventListener('click',()=>lb.close());
 lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
 })();
 </script>
-<script type="module" src="assets/verigate-big.js?v=9"></script>
+<script type="module" src="assets/verigate-big.js?v=10"></script>
 <script>
 /* live mini dashboards in the supply-chain cards. Placeholder data only. */
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const seen = el => { const r = el.getBoundingClientRect(); return !document.hidden && r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight; };
   const onVisible = (el, fn) => new IntersectionObserver((es, io) => { if (es[0].isIntersecting){ io.disconnect(); fn(); } }, { threshold: .3 }).observe(el);
 
   // Supply Chain Control System: a PO moves PR -> PO -> GRN -> INV, the counts follow
@@ -1721,7 +1722,7 @@ lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
       const count = now => { const k = dur ? Math.min(1, (now - t0) / dur) : 1, e = 1 - Math.pow(1 - k, 3);
         kpis.forEach((x, i) => x.querySelector('b').textContent = Math.round(nums[i] * e)); if (k < 1) requestAnimationFrame(count); };
       requestAnimationFrame(count); paint();
-      if (!reduce) setInterval(() => { if (!document.hidden && hover < 0) step(); }, 1500);
+      if (!reduce) setInterval(() => { if (hover < 0 && seen(card)) step(); }, 1500);
     });
   });
 
@@ -1751,7 +1752,7 @@ lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
     bars.forEach(b => b.querySelector('.md-fill').style.setProperty('--h', '0%'));
     onVisible(card, () => {
       setTimeout(() => show(0), 120);
-      if (!reduce) setInterval(() => { if (!document.hidden && performance.now() > hold) show((m + 1) % 3); }, 3200);
+      if (!reduce) setInterval(() => { if (performance.now() > hold && seen(card)) show((m + 1) % 3); }, 3200);
     });
   });
 })();
@@ -1785,70 +1786,53 @@ lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
   function onScroll(){if(!ticking){ticking=true;requestAnimationFrame(update)}}
   addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);update();
 })();
-/* Projects: endless slider (19.11.2026 v2). It drifts left continuously, slower than the certificates.
-   No clones: the card that leaves on the left moves to the end of the row, so the 3D scenes and links stay live. */
+/* Projects: endless row. 24.12.2026 (Osama: "so laggy, make it smooth"): every card has its own animation, run by the graphics chip.
+   Nothing here runs per frame, so a busy page can no longer make the row stutter, and no card is ever moved in the page. */
 (function(){
   var track=document.getElementById('workGrid');if(!track)return;
   var area=document.createElement('div');area.className='work-loop';track.parentNode.insertBefore(area,track);area.appendChild(track);track.classList.add('work-track');
-  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // arrows removed (19.11.2026); drag and swipe removed (21.11.2026): the row only drifts, like the certificates
-  var GAP=22,x=0,last=0,tw=null,hover=false,inView=true,still=false,order=[].slice.call(track.children),k=1;
-  function speed(){return innerWidth<700?50:120} // 04.12.2026: phones 50 px/s (was 90), easier to read // px per second (certificates move at about 33); eases to 40% while a finger rests on it (touch), never stops
-  var G=null,W=new WeakMap();var wide=innerWidth;addEventListener('resize',function(){G=null;W=new WeakMap();if(innerWidth!==wide){wide=innerWidth;if(!still&&phone()&&!reduce)centre()}});
-  function gap(){return G==null?(G=parseFloat(getComputedStyle(track).columnGap)||GAP):G}
-  function cw(c){var w=W.get(c);if(w==null){w=c.offsetWidth;W.set(c,w)}return w}
-  function vis(){return [].filter.call(track.children,function(c){return !c.classList.contains('hide')})}
-  function wrap(){
-    var g=gap(),f;
-    while((f=track.firstElementChild)){ if(f.classList.contains('hide')){track.appendChild(f);if(!vis().length)break;continue}
-      var w=cw(f)+g; if(x<w)break; x-=w; if(tw){tw.a-=w;tw.b-=w} track.appendChild(f); }
-    while(x<0){ var l=track.lastElementChild; if(!l)break; track.insertBefore(l,track.firstElementChild); if(!l.classList.contains('hide'))x+=cw(l)+g; }
-  }
-  // phones and tablets: a native swipe row (one huge moving layer with 3D inside can come out blank on mobile browsers)
-  var native=matchMedia('(max-width:860px),(pointer:coarse)').matches;
-  if(native)area.classList.add('native'); // moved by script only: no swipe (Osama 21.11.2026)
-  function paint(){wrap();if(native)area.scrollLeft=x;else track.style.transform='translate3d('+(-x).toFixed(2)+'px,0,0)'}
-  // phones (22.12.2026, Osama: "make them fit well"): one card at a time, centred; it rests, then slides to the next
-  var REST=2600,GLIDE=750,rest=0;
+  var cards=[].slice.call(track.children),N=cards.length,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var REST=2600,GLIDE=750,still=reduce,inView=true,held=false,anims=[],P=0,T=0,c0=0,cur=0,timer=0,wide=0;
   function phone(){return innerWidth<=760}
-  function centre(){x=-(area.clientWidth-cw(track.firstElementChild))/2;tw=null;rest=0;paint()} // the first card in the middle; wrap() puts the last one before it
-  function step(t,dt){if(paused()||hover)return;rest+=dt;if(rest>=REST){rest=0;tw={a:x,b:x+cw(track.firstElementChild)+gap(),t0:t,d:GLIDE}}}
-  function paused(){return reduce||still||!inView||document.hidden}
-  function ease(p){return 1-Math.pow(1-p,3)}
-  function frame(t){
-    var dt=Math.min(250,t-(last||t));last=t;
-    k+=((hover?.4:1)-k)*Math.min(1,dt/220); // smooth slow-down on hover, never a full stop
-    if(still){requestAnimationFrame(frame);return}
-    var x0=x;
-    if(tw){var p=Math.min(1,(t-tw.t0)/tw.d);x=tw.a+(tw.b-tw.a)*ease(p);if(p>=1)tw=null}
-    else if(phone())step(t,dt);
-    else if(!paused())x+=speed()*k*dt/1000;
-    if(x===x0){requestAnimationFrame(frame);return}
-    paint();
-    requestAnimationFrame(frame);
-  }
-  /* 17.12.2026 (Osama): the mouse no longer slows the row; touch still does */
-  // touch: slows like hover while a finger rests on the row, and for 2.5 s after
-  var tT=0;area.addEventListener('touchstart',function(){hover=true;clearTimeout(tT)},{passive:true});
-  area.addEventListener('touchend',function(){clearTimeout(tT);tT=setTimeout(function(){hover=false},2500)},{passive:true});
-  document.addEventListener('visibilitychange',function(){last=0});
-  if('IntersectionObserver' in window)new IntersectionObserver(function(es){inView=es[0].isIntersecting;last=0},{rootMargin:'100px'}).observe(area);
-  // filters: "All" keeps the endless slider; a category shows its projects side by side, standing still, in the original order
-  [].forEach.call(document.querySelectorAll('.filter'),function(f){f.addEventListener('click',function(){
-    still=f.dataset.f!=='all';x=0;tw=null;W=new WeakMap();
-    order.forEach(function(c){track.appendChild(c)});
-    area.classList.toggle('static',still);track.style.transform=still?'none':'translate3d(0,0,0)';if(!still&&phone()&&!reduce)centre();
-  })});
-  // reveal the cards as soon as the row is on screen. The page-wide reveal watched the extra-wide track,
-  // which some phone browsers (notably Safari) never report as visible enough, so the cards stayed hidden.
-  function reveal(){if(!track.classList.contains('in')){track.classList.add('in');[].forEach.call(track.children,function(c,i){c.style.transitionDelay=Math.min(i,3)*90+'ms'})}}
-  function hide(){track.classList.remove('in');[].forEach.call(track.children,function(c){c.style.transitionDelay=''})}
+  function speed(){return innerWidth<700?50:120} // px per second
+  function at(px,i){return 'translate3d('+(px-i*P).toFixed(2)+'px,0,0)'}
+  function slot(i){return (i-cur+1+N)%N-1} // phones: 0 is the card in the middle, -1 the one before it
+  function place(){cards.forEach(function(c,i){c.style.transform=at(c0+slot(i)*P,i)})}
+  function glide(){
+    clearTimeout(timer);if(still||!phone())return;
+    if(inView&&!held&&!document.hidden){
+      cards.forEach(function(c,i){var s=slot(i);c.animate([{transform:at(c0+s*P,i)},{transform:at(c0+(s-1)*P,i)}],{duration:GLIDE,easing:'cubic-bezier(.22,1,.36,1)'})});
+      cur=(cur+1)%N;place()}
+    timer=setTimeout(glide,REST+GLIDE)}
+  function run(){anims.forEach(function(a){if(inView&&!held)a.play();else a.pause()})}
+  function build(){
+    var f=anims[0]&&T?(anims[0].currentTime||0)%T/T:0;anims.forEach(function(a){a.cancel()});anims=[];clearTimeout(timer);wide=innerWidth;
+    area.classList.toggle('static',still);cards.forEach(function(c){c.style.transform=''});if(still)return;
+    P=cards[0].getBoundingClientRect().width+(parseFloat(getComputedStyle(track).columnGap)||22);
+    if(phone()){c0=(area.clientWidth-cards[0].getBoundingClientRect().width)/2;place();timer=setTimeout(glide,REST);return}
+    var L=N*P;T=L/speed()*1000;
+    anims=cards.map(function(c,i){var a=c.animate([{transform:at(L-P,i)},{transform:at(-P,i)}],{duration:T,iterations:Infinity,iterationStart:(N-1-i)/N});a.currentTime=f*T;return a});run()}
+  // a finger on the row slows it, and for 2.5 s after; the mouse does not (17.12.2026)
+  var tT=0;function rate(r){anims.forEach(function(a){a.updatePlaybackRate(r)})}
+  area.addEventListener('touchstart',function(){clearTimeout(tT);rate(.4);if(phone())held=true},{passive:true});
+  area.addEventListener('touchend',function(){clearTimeout(tT);tT=setTimeout(function(){rate(1);if(phone())held=false},2500)},{passive:true});
+  // keyboard: the row stops with the focused card in view
+  area.addEventListener('scroll',function(){if(!still&&area.scrollLeft)area.scrollLeft=0});
+  area.addEventListener('focusin',function(e){var i=cards.indexOf(e.target.closest('.card'));if(still||i<0||!e.target.matches(':focus-visible'))return;held=true;
+    if(phone()){cur=i;place()}else{var x=Math.max(20,(innerWidth-P)/2),q=((N*P-P-x)/(N*P)-(N-1-i)/N+1)%1;run();anims.forEach(function(a){a.currentTime=q*T})}});
+  area.addEventListener('focusout',function(){if(held){held=false;run()}});
+  addEventListener('resize',function(){if(innerWidth!==wide)build()});
+  if('IntersectionObserver' in window)new IntersectionObserver(function(es){inView=es[es.length-1].isIntersecting;run()},{rootMargin:'100px'}).observe(area);
+  // filters: "All" keeps the endless row; a category shows its projects side by side, standing still
+  [].forEach.call(document.querySelectorAll('.filter'),function(f){f.addEventListener('click',function(){still=reduce||f.dataset.f!=='all';cur=0;anims.forEach(function(a){a.cancel()});anims=[];build()})});
+  // reveal the cards as soon as the row is on screen (the page-wide reveal watched the extra-wide track, which some phone browsers never report as visible)
+  function reveal(){if(!track.classList.contains('in')){track.classList.add('in');cards.forEach(function(c,i){c.style.transitionDelay=Math.min(i,3)*90+'ms'})}}
+  function hide(){track.classList.remove('in');cards.forEach(function(c){c.style.transitionDelay=''})}
   if('IntersectionObserver' in window)new IntersectionObserver(function(es){var e=es[es.length-1];if(e.isIntersecting)reveal();else if(e.boundingClientRect.top>0)hide()},{threshold:0,rootMargin:'0px 0px -5% 0px'}).observe(area);
   function chk(){var r=area.getBoundingClientRect();if(r.top<innerHeight*.92&&r.bottom>0){reveal();removeEventListener('scroll',chk)}}
   addEventListener('scroll',chk,{passive:true});chk();
   var rt=setInterval(function(){if(track.classList.contains('in')){clearInterval(rt);return}chk()},500);
-  if(phone()&&!reduce)centre();
-  requestAnimationFrame(frame);
+  build();
 })();
 </script>
 <script>
@@ -2040,6 +2024,8 @@ document.querySelectorAll('.btn,.card-foot .link').forEach(function(b){[].slice.
 })();
 </script>
 <script>
+/* effects that repeat for ever rest while they are off screen (24.12.2026) */
+if('IntersectionObserver' in window){const nap=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('nap',!e.isIntersecting)),{rootMargin:'80px'});document.querySelectorAll('.btn.glow-run,.aurora,.rfid,.hero-film video').forEach(e=>nap.observe(e))}
 /* project card films: play only while on screen, and never under reduced motion */
 (function(){
 /* 22.12.2026 (Osama: "the web is laggy"): while these 30 fps <video>s are on screen, Chrome and Edge drop the WHOLE page to 30 fps (measured: 29, 60 without
@@ -2052,8 +2038,10 @@ function onCanvas(v){if(!navigator.userAgentData||!v.requestVideoFrameCallback)r
     v.requestVideoFrameCallback(draw)})}
 var vs=document.querySelectorAll('.card-film');if(!vs.length)return;
 var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-vs.forEach(function(v){v.removeAttribute('autoplay');v.pause();if(reduce)return;onCanvas(v);
-new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var p=v.play();if(p&&p.catch)p.catch(function(){})}else v.pause()})},{threshold:.2}).observe(v.parentNode)})})();
+if(reduce)return;var list=[].map.call(vs,function(v){onCanvas(v);return {v:v,box:v.parentNode,on:false}}),near=false,timer=0;
+function sync(){list.forEach(function(o){var r=o.box.getBoundingClientRect(),w=Math.min(r.right,innerWidth)-Math.max(r.left,0),on=near&&!document.hidden&&w>r.width*.12&&r.bottom>0&&r.top<innerHeight;
+  if(on===o.on)return;o.on=on;if(on){var p=o.v.play();if(p&&p.catch)p.catch(function(){o.on=false})}else o.v.pause()})}
+new IntersectionObserver(function(es){near=es[es.length-1].isIntersecting;clearInterval(timer);if(near){list.forEach(function(o){if(o.v.preload==='none')o.v.preload='auto'});timer=setInterval(sync,250)}sync()},{rootMargin:'500px 0px'}).observe(document.querySelector('.work-loop')||list[0].box)})();
 </script>
 <script>
 /* 18.12.2026 (Osama: "a link to the CV PDF that opens from a letter effect", then "the CV inside the website, like an image with working links"):

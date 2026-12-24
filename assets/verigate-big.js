@@ -182,5 +182,5 @@ function start(host){
     warm.intensity = dark() ? 1.6 : .6;
     R.render(S, cam);
   };
-  new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible && !raf) raf = requestAnimationFrame(frame); }, { rootMargin: '160px' }).observe(host.parentElement);
+  new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible && !raf) raf = requestAnimationFrame(frame); }, { rootMargin: '20px' }).observe(host.parentElement);
 }
