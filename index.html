@@ -18,8 +18,8 @@
 <link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&text=VERIGAT&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&text=Portfoli&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&text=VERIGAT&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&text=VERIGAT&display=swap"></noscript>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&text=Portfoli&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&text=Portfoli&display=swap"></noscript>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"></noscript>
 <link rel="preload" href="assets/eb-garamond-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.classList.add('js');document.documentElement.dataset.theme='dark';/* 01.12.2026 (Osama): one view only; the light theme was removed */try{window.__osBar=function(){var c=document.documentElement.dataset.theme==='light'?'#FFFFFF':'#151517';document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=c})};__osBar()}catch(e){}</script>
@@ -47,6 +47,8 @@
     if(!el||!('IntersectionObserver' in window))return go();
     var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){io.disconnect();go()}},{rootMargin:'350px 0px'});io.observe(el);
     // also build it in the quiet moment after the page has loaded, so scrolling down later never waits for a 3D build
+    // 24.12.2026: with the opening screen up, build it behind the name, so nothing stutters once the page is open
+    if(document.documentElement.classList.contains('intro-on')){io.disconnect();return go()}
     var pre=function(){setTimeout(function(){io.disconnect();go()},2500)};if(document.readyState==='complete')pre();else addEventListener('load',pre,{once:true})};
   // start once the page has painted, so every visible hero scene is queued and sorted before the first build
   function begin(){requestAnimationFrame(function(){requestAnimationFrame(function(){started=true;pump()})});setTimeout(function(){first=true;pump()},2500)}
@@ -55,11 +57,8 @@
 </script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" crossorigin>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js" crossorigin>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/utils/BufferGeometryUtils.js" crossorigin>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js" crossorigin>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/geometries/RoundedBoxGeometry.js" crossorigin>
-<link rel="preload" href="assets/verigate-device.glb" as="fetch" type="model/gltf-binary" crossorigin>
 <style>
 /* EB Garamond, self-hosted (Latin subset, variable 400-800, OFL) so it is ready at once: no swap from a fallback font */
 @font-face{font-family:'EB Garamond';font-style:normal;font-weight:400 800;font-display:swap;src:url(assets/eb-garamond-latin.woff2) format('woff2');
@@ -197,15 +196,7 @@ svg.i{width:18px;height:18px;flex:none}
 @keyframes bob{50%{transform:translateY(-10px)}}
 @media (max-width:560px){.stage-tag{display:none}}
 
-/* 3D device card */
-.card-media.device,.glass.device{background:radial-gradient(ellipse 60% 70% at 50% 55%,#2c2c32 0%,#161618 55%,#0b0b0c 100%)}
 
-.glass.g3.device{background:radial-gradient(ellipse 70% 80% at 50% 52%,#b9bac3 0%,#62646f 42%,#26272d 100%)}
-.dev3d{position:absolute;inset:0;z-index:1}
-.card-media.device .dev3d,.card-media.device .bottle3d{top:46px;bottom:6px}
-@media (max-width:560px){.card-media.device{aspect-ratio:4/3}}
-.dev3d canvas{display:block;width:100%!important;height:100%!important;opacity:0;transition:opacity .5s var(--ease)}
-.dev3d.ready canvas{opacity:1}
 
 /* stats */
 
@@ -377,10 +368,6 @@ dialog p{color:#ECF1F7;text-align:center;font-size:14px;margin:12px 0 0}
   .hero h1 .ln>span{transform:none}
 }
 
-/* live 3D bottles (HydraCap) */
-.bottle3d{position:absolute;inset:0;z-index:1;cursor:pointer}
-.bottle3d canvas{display:block;width:100%!important;height:100%!important;opacity:0;transition:opacity .5s var(--ease)}
-.bottle3d.ready canvas{opacity:1}
 /* live mini dashboards in the supply-chain cards (placeholder data) */
 .card-media.live{background:linear-gradient(180deg,var(--card-2),var(--card));border-bottom:1px solid var(--line)}
 .card-media.live .tag{z-index:3}
@@ -762,15 +749,8 @@ p{text-wrap:pretty}
 
 
 .meta b a{font:inherit}
-/* Hero 3D: show a still picture of the bottle and the device at once, then fade to the live 3D when it is ready (19.11.2026) */
-.hero .bottle3d::before,.hero .dev3d::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
-  background:center/auto 100% no-repeat;transition:opacity .35s ease .45s}
-.hero .bottle3d::before{background-image:url(assets/poster-bottle-dark.webp)}
-.hero .dev3d::before{background-image:url(assets/poster-device-dark.webp)}
 
 
-.hero .bottle3d.ready::before,.hero .dev3d.ready::before{opacity:0}
-.hero .bottle3d canvas,.hero .dev3d canvas{position:relative;z-index:1}
 @media (max-width:900px){.nav-right{order:2}}
 /* mobile: native swipe row for the projects; normal section spacing (19.11.2026) */
 .work-loop.native{overflow:hidden;touch-action:pan-y;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -1136,10 +1116,6 @@ a,button,summary,label,select,[role="button"]{touch-action:manipulation;-webkit-
   main>.contact{padding:18px 0 8px}
   footer{padding:6px 0 calc(18px + env(safe-area-inset-bottom,0px))}
 }
-/* 17.12.2026 (Osama: "make verigate in the projects a bit larger and in the middle of the thumbnail"): phones only; the device box fills the thumbnail, centred under the tag */
-@media (max-width:760px){
-  .work.work-track>.card .card-media.device .dev3d{top:4%;bottom:4%;left:0;right:0}
-}
 /* 18.12.2026 (Osama: "the CV opens from a letter effect"; then "the letter fully comes out, write Resume on it, fade in, go to the CV; coming back,
    fade out, the paper goes back inside and the envelope closes"): My CV opens the PDF after this envelope animation (all widths) */
 .cvx{position:fixed;inset:0;z-index:300;display:grid;place-items:center;perspective:900px;background:rgba(6,6,8,.86)}
@@ -1242,12 +1218,9 @@ d.classList.add('intro-on','intro-busy');var t0=0,opened=false,pump=function(){w
 // the slit opens with nothing else running: 3D builds pause while it moves, and restart when it is done
 function open(){if(opened)return;opened=true;d.classList.add('intro-busy');el.classList.add('out');d.classList.remove('intro-on');
   setTimeout(function(){el.remove();d.classList.remove('intro-busy');pump()},1000)}
-// wait until the hero's 3D scenes are built (or 3.2 s at most), at least 1.8 s on screen
-function ready(){var h=document.querySelectorAll('.hero .bottle3d,.hero .dev3d'),r=document.querySelectorAll('.hero .bottle3d.ready,.hero .dev3d.ready');
-  return r.length>=h.length&&(!document.querySelector('.stream-gl')||document.querySelector('.stream-gl.on'))&&(!window.__q3dHeroIdle||window.__q3dHeroIdle())}
-// and only once the page's main thread has been quiet for 0.35 s, so no other work lands during the opening
+// 24.12.2026: the landing holds no 3D any more, so the name stays 1.5 s (2.6 s at most) and opens once the main thread has been quiet for 0.35 s
 var lastBusy=0;try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){lastBusy=Math.max(lastBusy,e.startTime+e.duration)})}).observe({entryTypes:['longtask']})}catch(e){}
-function check(){var t=performance.now()-t0,quiet=performance.now()-lastBusy>350;if(t>5000||(t>1800&&ready()&&quiet))open();else setTimeout(check,100)}
+function check(){var t=performance.now()-t0,quiet=performance.now()-lastBusy>350;if(t>2600||quiet)open();else setTimeout(check,100)}
 el.addEventListener('click',open);
 // no scrolling under the screen, without hiding the scrollbar (that would resize the page and every 3D canvas)
 var stop=function(e){if(!opened)e.preventDefault()};addEventListener('wheel',stop,{passive:false});addEventListener('touchmove',stop,{passive:false});
@@ -1259,12 +1232,10 @@ function fit(){nm.style.fontSize='100px';
   nm.style.fontSize='';el.style.setProperty('--fs',fs.toFixed(1)+'px')}
 addEventListener('resize',function(){if(el.isConnected)fit()});
 // show the name only in its real font (no swap from the fallback font mid-animation); 1.6 s at most
-function whenFont(cb){var t=performance.now(),done=false,go=function(){if(!done){done=true;cb()}};
-  (function poll(){var ok=false;try{var fs=[].slice.call(document.fonts||[]).filter(function(f){return /EB Garamond/.test(f.family)});
-    if(fs.length){document.fonts.load('600 40px "EB Garamond"');ok=fs.some(function(f){return f.status==='loaded'})}}catch(e){ok=true}
-    if(ok||performance.now()-t>1600)go();else setTimeout(poll,40)})()}
+function whenFont(cb){var done=false,go=function(){if(!done){done=true;cb()}};setTimeout(go,1600);
+  try{document.fonts.load('600 40px "EB Garamond"').then(go,go)}catch(e){go()}}
 whenFont(function(){fit();requestAnimationFrame(function(){el.classList.add('go');requestAnimationFrame(function(){t0=performance.now();
-  setTimeout(function(){d.classList.remove('intro-busy');pump()},450);setTimeout(check,1800)})})})})();</script>
+  setTimeout(function(){if(!opened){d.classList.remove('intro-busy');pump()}},500);setTimeout(check,1500)})})})})();</script>
 <a class="skip" href="#main">Skip to content</a>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1320,7 +1291,7 @@ whenFont(function(){fit();requestAnimationFrame(function(){el.classList.add('go'
     <div class="rv">
       
       <h2 style="font-size:clamp(34px,4.6vw,56px);line-height:1.12;margin:0 0 24px">Profile and<br><span class="grad-text">core skills</span></h2>
-      <p>I’m an Industrial Engineer working in supply chain, procurement and planning. Day to day I control purchase requisitions and plan material requirements for <b class="fig">350+ SKUs</b> every month across concurrent projects.</p>
+      <p>I’m an Industrial Engineer working in supply chain, procurement and planning. Day to day I manage purchase requisitions and plan materials across <b class="fig">1,600+ SKUs</b> for 80+ projects.</p>
       <p>I convert manual, error-prone processes into simple, reliable systems that teams adopt, from Excel tools and dashboards to physical devices.</p>
       <div class="edu"><span class="dot"><svg class="i" aria-hidden="true"><use href="#i-cap"/></svg></span><div><b>B.Sc. Industrial Engineering</b><small>Alfaisal University, 2026, Digital Design &amp; Manufacturing track</small></div></div>
     </div>
@@ -1455,7 +1426,7 @@ whenFont(function(){fit();requestAnimationFrame(function(){el.classList.add('go'
         </div>
       </article>
       <article class="card" data-cat="pd">
-        <div class="card-media device"><span class="tag">IOT</span><div class="dev3d" data-dev="card" role="img" aria-label="3D model of the VeriGate RFID receiving device, slowly rotating, with its LCD showing READY SCAN and APPROVED"></div></div>
+        <div class="card-media"><span class="tag">IoT, 3D</span><video class="card-film" src="assets/proj-verigate.mp4" poster="assets/proj-verigate.webp" width="1200" height="626" autoplay muted loop playsinline preload="metadata" aria-label="3D animation: the VeriGate terminal turns on a round stand, a driver's card taps it, and the screen changes from red to blue to green, access approved"></video></div>
         <div class="card-body">
           <h3>VeriGate</h3>
           <p>An IoT receiving device that verifies driver identity and shipment data at the gate with RFID, cutting manual entry and waiting time.</p>
@@ -1466,7 +1437,7 @@ whenFont(function(){fit();requestAnimationFrame(function(){el.classList.add('go'
         </div>
       </article>
       <article class="card" data-cat="pd">
-        <div class="card-media device"><span class="tag">PRODUCT DESIGN</span><div class="bottle3d" data-bottles="duo" role="img" aria-label="3D models of both HydraCap bottles side by side: the clear bottle with the flip-top pill cap and the steel bottle with the rope-tied case. They open on their own; click to open or close."></div></div>
+        <div class="card-media"><span class="tag">Product, 3D</span><video class="card-film" src="assets/proj-hydracap.mp4" poster="assets/proj-hydracap.webp" width="1200" height="626" autoplay muted loop playsinline preload="metadata" aria-label="3D animation: the two HydraCap bottles turn on a round stand while their medication compartments close and open again"></video></div>
         <div class="card-body">
           <h3>HydraCap</h3>
           <p>A bottle cap with an integrated medication compartment that makes carrying daily medication simpler.</p>
@@ -1714,86 +1685,6 @@ document.getElementById('lbClose').addEventListener('click',()=>lb.close());
 lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
 })();
 </script>
-<script type="module">
-/* VeriGate device: GLB + live LCD canvas texture (ported from the VeriGate site). Auto-rotates only, no pointer interaction. */
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-const mounts=[...document.querySelectorAll('.dev3d')];
-if(mounts.length){
-  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const LW=1024,LH=220,lc=document.createElement('canvas');lc.width=LW;lc.height=LH;
-  const ctx=lc.getContext('2d');
-  const states=[{l1:'VERIGATE',l2:'READY · SCAN',ok:false},{l1:'SCANNING',l2:'CARD DETECTED',ok:false},{l1:'APPROVED',l2:'WELCOME',ok:true}];
-  function drawLCD(time){
-    const st=states[Math.floor(time/2600)%states.length],w=LW,h=LH,ok=st.ok;
-    const bg=ctx.createRadialGradient(w*.5,h*.35,50,w*.5,h*.35,w*.7);
-    (ok?['#2DD279','#1aa05a','#0d6e3a','#094a27']:['#2A52BE','#1f3f9e','#142a72','#0c1e5a']).forEach((c,i)=>bg.addColorStop([0,.3,.65,1][i],c));
-    ctx.shadowBlur=0;ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
-    ctx.fillStyle='rgba(0,0,0,0.10)';for(let y=0;y<h;y+=8)ctx.fillRect(0,y,w,1);for(let x=0;x<w;x+=8)ctx.fillRect(x,0,1,h);
-    const top=ctx.createLinearGradient(0,0,0,h*.4);top.addColorStop(0,'rgba(255,255,255,0.14)');top.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=top;ctx.fillRect(0,0,w,h*.4);
-    const cur=Math.floor(time/500)%2===0?'_':' ';
-    ctx.textAlign='center';ctx.textBaseline='middle';
-    ctx.font='700 90px "IBM Plex Mono", Consolas, monospace';ctx.shadowColor=ok?'rgba(170,255,200,0.9)':'rgba(170,210,255,0.9)';ctx.shadowBlur=26;
-    ctx.fillStyle=ok?'#E8FFEF':'#E0EBFF';ctx.fillText(st.l1+cur,w/2,h*.36);
-    ctx.font='600 56px "IBM Plex Mono", Consolas, monospace';ctx.shadowBlur=18;ctx.fillStyle=ok?'#C8F5DA':'#B5CDFF';ctx.fillText(st.l2,w/2,h*.74);
-    const period=2800,bh=70,by=((time%period)/period)*(h+bh)-bh;ctx.shadowBlur=0;
-    const beam=ctx.createLinearGradient(0,by,0,by+bh);beam.addColorStop(0,'rgba(255,255,255,0)');beam.addColorStop(.5,ok?'rgba(180,255,200,0.28)':'rgba(180,210,255,0.28)');beam.addColorStop(1,'rgba(255,255,255,0)');
-    ctx.fillStyle=beam;ctx.fillRect(0,by,w,bh);
-    const vig=ctx.createRadialGradient(w*.5,h*.5,w*.3,w*.5,h*.5,w*.55);vig.addColorStop(0,'rgba(0,0,0,0)');vig.addColorStop(1,'rgba(0,0,0,0.30)');ctx.fillStyle=vig;ctx.fillRect(0,0,w,h);
-  }
-  let lastLcd=-1e9;
-  const lcdFrame=t=>{if(t-lastLcd>66){drawLCD(t);lastLcd=t;return true}return false};
-
-  const gltfP=new Promise((res,rej)=>new GLTFLoader().load('assets/verigate-device.glb',res,undefined,rej));
-  gltfP.catch(e=>console.error('GLB load error',e));
-
-  mounts.forEach((mount,idx)=>(window.__q3d||((e,f)=>f(e)))(mount,()=>{
-    const W=()=>Math.max(mount.clientWidth,120),H=()=>Math.max(mount.clientHeight,90);
-    const scene=new THREE.Scene();
-    const camera=new THREE.PerspectiveCamera(28,W()/H(),0.001,50);
-    const hero=mount.dataset.dev==='hero';
-    camera.position.set(0,hero?0.024:0.03,hero?0.275:0.36);camera.lookAt(0,0.002,0);
-    const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
-    renderer.setSize(W(),H());renderer.setPixelRatio(Math.min(devicePixelRatio||1,mount.dataset.dev==='hero'?1.5:1.25));
-    renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=hero?1.45:1.1;
-    mount.appendChild(renderer.domElement);
-    scene.add(new THREE.AmbientLight(0xffffff,hero?1.3:.6));
-    if(hero){const front=new THREE.DirectionalLight(0xffffff,1.6);front.position.set(0,.15,.6);scene.add(front);
-      /* soft studio reflections so the black enclosure reads on the small hero card */
-      const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;pm.dispose()}
-    const key=new THREE.DirectionalLight(0xfff2dc,2.6);key.position.set(.5,.45,.45);scene.add(key);
-    const fill=new THREE.DirectionalLight(0xcbd3ff,1);fill.position.set(-.45,.2,.3);scene.add(fill);
-    const rim=new THREE.DirectionalLight(0x9fe8ff,1.8);rim.position.set(-.1,.35,-.5);scene.add(rim);
-    if(document.documentElement.dataset.theme!=='light'){const mint=new THREE.DirectionalLight(0xe5d3b3,hero?2.2:1.6);mint.position.set(-.5,.12,-.35);scene.add(mint)}
-    const tex=new THREE.CanvasTexture(lc);
-    tex.colorSpace=THREE.SRGBColorSpace;tex.flipY=true;tex.anisotropy=8;tex.minFilter=THREE.LinearFilter;tex.magFilter=THREE.LinearFilter;
-
-    let model=null,ang=-.5+idx*1.2;
-    gltfP.then(g=>{
-      const inner=g.scene.clone(true);
-      const box=new THREE.Box3().setFromObject(inner),c=box.getCenter(new THREE.Vector3()),sz=box.getSize(new THREE.Vector3());
-      inner.position.sub(c);model=new THREE.Group();model.add(inner);model.scale.setScalar(.1/Math.max(sz.x,sz.y,sz.z));
-      inner.traverse(o=>{if(!o.isMesh)return;if(o.name==='LCD_Screen_Plane')o.material=new THREE.MeshBasicMaterial({map:tex,toneMapped:false});
-        else if(hero&&o.material&&o.material.isMeshStandardMaterial){o.material=o.material.clone();o.material.envMapIntensity=1.6}});
-      model.rotation.y=ang;scene.add(model);drawLCD(0);tex.needsUpdate=true;
-      (renderer.compileAsync?renderer.compileAsync(scene,camera).catch(()=>{}):Promise.resolve()).then(()=>{renderer.render(scene,camera);mount.classList.add('ready')});
-    });
-
-    const fit=()=>{camera.aspect=W()/H();camera.updateProjectionMatrix();renderer.setSize(W(),H());if(model)renderer.render(scene,camera)};
-    new ResizeObserver(fit).observe(mount);
-
-    let raf=0,last=0;
-    const loop=t=>{raf=requestAnimationFrame(loop);const dt=Math.min(64,t-(last||t));last=t;
-      if(!model||!mount.classList.contains('ready'))return;
-      lcdFrame(t);tex.needsUpdate=true;
-      if(!reduce){ang+=dt*0.00045;model.rotation.y=ang;model.position.y=Math.sin(t*.0009)*.0022}
-      renderer.render(scene,camera)};
-    new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!raf){last=0;raf=requestAnimationFrame(loop)}else if(!v&&raf){cancelAnimationFrame(raf);raf=0}},{rootMargin:'100px'}).observe(mount);
-  }));
-}
-</script>
-<script type="module" src="assets/hydracap3d.js?v=11"></script>
 <script type="module" src="assets/verigate-big.js?v=9"></script>
 <script>
 /* live mini dashboards in the supply-chain cards. Placeholder data only. */
